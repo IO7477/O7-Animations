@@ -106,11 +106,11 @@ export function App() {
       <EventHorizonOverlay />
 
       <header ref={headerRef} className="jb-header jb-follow">
-        <a className="jb-brand jb-head-item" href="#space" aria-label="Jb-Animations home">
+        <a className="jb-brand jb-head-item" href="#space" aria-label="O7-Animations home">
           <svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true">
             <path d="M0-11Q1.5-1.5 11 0Q1.5 1.5 0 11Q-1.5 1.5-11 0Q-1.5-1.5 0-11Z" fill="currentColor" />
           </svg>
-          <span>Jb-Animations</span>
+          <span>O7-Animations</span>
         </a>
         <nav className="jb-tabs jb-head-item" aria-label="Pages">
           {PAGES.map((p) => (

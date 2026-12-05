@@ -1,6 +1,6 @@
 # Third-party notices
 
-Jb-Animations is built on these open-source packages. Their licenses are reproduced below.
+O7-Animations is built on these open-source packages. Their licenses are reproduced below.
 
 ## anime.js
 

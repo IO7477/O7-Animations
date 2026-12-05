@@ -1,4 +1,4 @@
-# Jb-Animations
+# O7-Animations
 
 Reusable animations and visuals built on [anime.js](https://animejs.com), with a showcase site to try each one.
 Every piece started life on the GENESIS site and was pulled out here so it can be dropped into other projects.

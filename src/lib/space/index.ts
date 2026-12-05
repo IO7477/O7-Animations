@@ -1,4 +1,4 @@
-/* Jb-Animations: space. Remember to import "./space.css" once. */
+/* O7-Animations: space. Remember to import "./space.css" once. */
 export { SpaceBackdrop } from "./SpaceBackdrop";
 export { DawnOrbitBackdrop, turnEarth, EARTH_TURN_MS } from "./DawnOrbitBackdrop";
 export { SkyStage, SKY_FOLLOWERS, fadeThemeColours, type SkyName, type SkyStageProps } from "./SkyStage";

@@ -71,7 +71,7 @@ export function SpacePage({ actions }: { actions: ShowcaseActions }) {
           {sky === "dark" ? "Showing now" : "Show Deep Space"}
         </button>
       ),
-      code: `import { SpaceBackdrop } from "jb-animations";
+      code: `import { SpaceBackdrop } from "o7-animations";
 
 <div style={{ position: "fixed", inset: 0 }}>
   <SpaceBackdrop />
@@ -87,7 +87,7 @@ export function SpacePage({ actions }: { actions: ShowcaseActions }) {
           {sky === "dawn" ? "Showing now" : "Show Dawn Orbit"}
         </button>
       ),
-      code: `import { DawnOrbitBackdrop, PH_CENTRE } from "jb-animations";
+      code: `import { DawnOrbitBackdrop, PH_CENTRE } from "o7-animations";
 
 <div style={{ position: "fixed", inset: 0 }}>
   <DawnOrbitBackdrop place={PH_CENTRE} />
@@ -103,7 +103,7 @@ export function SpacePage({ actions }: { actions: ShowcaseActions }) {
           {sky === "dark" ? "Jump down to Dawn" : "Jump up to Deep Space"}
         </button>
       ),
-      code: `import { SkyStage, fadeThemeColours } from "jb-animations";
+      code: `import { SkyStage, fadeThemeColours } from "o7-animations";
 
 const [sky, setSky] = useState<"dark" | "dawn">("dark");
 
@@ -123,7 +123,7 @@ const [sky, setSky] = useState<"dark" | "dawn">("dark");
           {place === "home" ? "Turn west to London" : "Turn back to the Philippines"}
         </button>
       ),
-      code: `import { turnEarth, WEST_CENTRE } from "jb-animations";
+      code: `import { turnEarth, WEST_CENTRE } from "o7-animations";
 
 // With <DawnOrbitBackdrop /> mounted:
 turnEarth(WEST_CENTRE, { dir: 1 });      // [lon, lat], spin direction
@@ -139,7 +139,7 @@ turnEarth([139.7, 35.7], { dir: -1 });   // anywhere: Tokyo`,
           Engage warp
         </button>
       ),
-      code: `import { playWarp } from "jb-animations";
+      code: `import { playWarp } from "o7-animations";
 
 // Any full-screen canvas:
 await playWarp(canvas, { duration: 1800, heading: [0.5, 0.5] });`,
@@ -154,7 +154,7 @@ await playWarp(canvas, { duration: 1800, heading: [0.5, 0.5] });`,
           Fall in
         </button>
       ),
-      code: `import { EventHorizonOverlay, runEventHorizon } from "jb-animations";
+      code: `import { EventHorizonOverlay, runEventHorizon } from "o7-animations";
 
 <EventHorizonOverlay />  // once, anywhere
 
@@ -172,7 +172,7 @@ if (!runEventHorizon(() => setPage("next"), 1)) setPage("next");`,
         </div>
       ),
       controls: null,
-      code: `import { StarrySky } from "jb-animations";
+      code: `import { StarrySky } from "o7-animations";
 
 <div style={{ position: "relative", height: 320 }}>
   <StarrySky pole={{ x: 50, y: 18 }} speed={1} meteors />
@@ -194,7 +194,7 @@ if (!runEventHorizon(() => setPage("next"), 1)) setPage("next");`,
         </div>
       ),
       controls: null,
-      code: `import { MorphingStar } from "jb-animations";
+      code: `import { MorphingStar } from "o7-animations";
 
 <MorphingStar name="POLARIS" size={120} color="#ffd36b" />`,
     },

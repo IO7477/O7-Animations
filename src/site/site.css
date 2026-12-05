@@ -1,0 +1,428 @@
+/* Showcase site styles. The library's own styles live in src/lib/space/space.css. */
+
+:root {
+  --bg: #0b0e14;
+  --surface: rgba(30, 33, 36, 0.72);
+  --surface-solid: #1e2124;
+  --ink: #f1f3f5;
+  --muted: color-mix(in srgb, var(--ink) 66%, transparent);
+  --line: rgba(255, 255, 255, 0.12);
+  --accent: #ffd36b;
+  --accent-ink: #1b1508;
+  --signal: #00a2ff;
+  --code-bg: rgba(2, 3, 10, 0.55);
+
+  --font-display: "Chakra Petch", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+/* Dawn Orbit: sunset palette, darker shades for text so it keeps AA contrast on the pale surfaces. */
+[data-theme="dawn"] {
+  --surface: rgba(245, 240, 250, 0.8);
+  --surface-solid: #f5f0fa;
+  --ink: #1f2a5c;
+  --muted: color-mix(in srgb, var(--ink) 80%, transparent);
+  --line: rgba(31, 42, 92, 0.16);
+  --accent: #6b4a9a;
+  --accent-ink: #ffffff;
+  --signal: #2c5a9e;
+  --code-bg: rgba(31, 42, 92, 0.07);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The page's colours fade to the new theme instead of snapping (fadeThemeColours). */
+html.theme-shifting body * {
+  transition:
+    color 0.6s ease,
+    background-color 0.6s ease,
+    border-color 0.6s ease;
+}
+
+a {
+  color: inherit;
+}
+
+.jb-app {
+  position: relative;
+  min-height: 100vh;
+}
+
+.jb-header,
+.jb-main,
+.jb-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Header ---------- */
+.jb-header {
+  position: sticky;
+  top: 12px;
+  z-index: 10;
+  margin: 12px auto 0;
+  width: min(1180px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 10px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+}
+
+.jb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.jb-brand span {
+  color: var(--ink);
+}
+
+.jb-tabs {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+  overflow-x: auto;
+}
+
+.jb-tab {
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.jb-tab.is-active {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.jb-tab.is-soon {
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.jb-theme {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.jb-theme-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+}
+
+.jb-theme-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---------- Hero ---------- */
+.jb-main {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.jb-hero {
+  min-height: 68vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 72px 0 48px;
+}
+
+.jb-kicker {
+  margin: 0 0 12px;
+  font: 500 13px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.jb-hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(72px, 16vw, 200px);
+  line-height: 0.9;
+  padding-bottom: 0.14em;
+  letter-spacing: -0.02em;
+  perspective: 600px;
+  text-shadow: 0 0 40px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.jb-lede {
+  max-width: 62ch;
+  margin: 20px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.jb-hero-hint {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Cards ---------- */
+.jb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+  padding-bottom: 64px;
+}
+
+.jb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  scroll-margin-top: 90px;
+}
+
+.jb-card.has-stage {
+  grid-column: 1 / -1;
+}
+
+.jb-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.jb-card-num {
+  font: 500 13px var(--font-mono);
+  color: var(--accent);
+}
+
+.jb-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.jb-card-what {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.jb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jb-tags li {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 500 12px var(--font-mono);
+  color: var(--muted);
+}
+
+.jb-card-controls {
+  margin-top: auto;
+}
+
+.jb-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: inherit;
+  font: 600 14px var(--font-sans);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.jb-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.jb-btn.is-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.jb-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.jb-btn:focus-visible,
+.jb-theme-btn:focus-visible,
+.jb-tab:focus-visible,
+.jb-brand:focus-visible,
+.jb-code summary:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.jb-code summary {
+  cursor: pointer;
+  font: 500 13px var(--font-mono);
+  color: var(--muted);
+}
+
+.jb-code pre {
+  margin: 10px 0 0;
+  padding: 14px;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font: 500 13px/1.6 var(--font-mono);
+}
+
+/* A live stage inside a card. */
+.jb-stage {
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: radial-gradient(ellipse 90% 80% at 50% 20%, #17243a 0%, #0b0e14 100%);
+}
+
+/* The star row takes the Dawn colours; the night-sky stage stays a night sky in both themes. */
+[data-theme="dawn"] .jb-stars-row {
+  background: linear-gradient(to bottom, #a7aee6 0%, #d8b4d8 60%, #efb7c1 100%);
+}
+
+.jb-stars-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  height: auto;
+  min-height: 200px;
+  padding: 20px;
+}
+
+.jb-star {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.jb-star figcaption {
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: #dbe8ff;
+}
+
+[data-theme="dawn"] .jb-star figcaption {
+  color: #1f2a5c;
+}
+
+.mstar {
+  overflow: visible;
+  cursor: pointer;
+}
+
+/* ---------- Warp overlay ---------- */
+.jb-warp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: none;
+  mask-image: radial-gradient(circle at 50% 50%, transparent 3%, #000 24%);
+}
+
+.jb-warp-overlay.is-on {
+  display: block;
+}
+
+/* ---------- Beyond the horizon ---------- */
+.jb-beyond {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 72px 0;
+}
+
+.jb-beyond-title {
+  margin: 0;
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 8vw, 96px);
+  line-height: 1;
+}
+
+.jb-beyond .jb-btn {
+  margin-top: 24px;
+}
+
+/* ---------- Footer ---------- */
+.jb-footer {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .jb-header {
+    flex-wrap: wrap;
+  }
+  .jb-tabs {
+    order: 3;
+    width: 100%;
+  }
+}

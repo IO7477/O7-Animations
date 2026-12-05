@@ -1,0 +1,55 @@
+# Jb-Animations
+
+Reusable animations and visuals built on [anime.js](https://animejs.com), with a showcase site to try each one.
+Every piece started life on the GENESIS site and was pulled out here so it can be dropped into other projects.
+
+## Pages
+
+| Page | What's on it |
+|---|---|
+| **01 · Space** | Deep Space and Dawn Orbit skies, the telescope jump between them, the Earth turn, the warp field, the event horizon page change, a starry sky and morphing stars |
+
+More pages (interface, text, data) will follow.
+
+## Run the showcase
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # type-check, then build to dist/
+```
+
+Pushing to `main` deploys the showcase to GitHub Pages (see `.github/workflows/pages.yml`). Turn it on once in the repository's **Settings → Pages → Source: GitHub Actions**.
+
+## Use the animations
+
+The library lives in [`src/lib`](src/lib). It is React + TypeScript, and needs `animejs`, plus `d3-geo`, `topojson-client` and `world-atlas` for the Dawn Orbit globe. Copy `src/lib` into your project (or install this repo from git), then import the styles once:
+
+```tsx
+import "./lib/space/space.css";
+import { SkyStage, EventHorizonOverlay, runEventHorizon, fadeThemeColours } from "./lib";
+```
+
+### Space
+
+| Export | What it does |
+|---|---|
+| `<SpaceBackdrop />` | Deep space: two depths of drifting stars over a faint haze. Pauses off screen. |
+| `<DawnOrbitBackdrop place={[lon, lat]} />` | Orbit at sunrise over the real Earth. Plays a sunrise on mount. |
+| `turnEarth(to, { dir, duration })` | Spins the Dawn Orbit planet to another place, with the sky smearing into streaks. |
+| `<SkyStage theme followers onArrive />` | Full-screen sky that switches between `"dark"` and `"dawn"` with the telescope jump: eyepiece, atmosphere layers and a hyperspeed warp. `onArrive` fires when the page's colours should change. |
+| `fadeThemeColours()` | Adds `html.theme-shifting` for 750 ms so your CSS can fade colours instead of snapping. |
+| `playWarp(canvas, { duration, heading })` / `createWarp(canvas)` | The hyperspeed warp field on any full-screen canvas. |
+| `<EventHorizonOverlay />` + `runEventHorizon(update, dir)` | Page change through a black hole, using View Transitions. Returns `false` when unsupported so you can fall back. |
+| `<StarrySky pole seed speed meteors />` | A living night sky for any positioned box. Add `className="is-dawn"` for a light background. |
+| `<MorphingStar name size color />` | A hand-drawn star that breathes between two outlines and springs a turn on hover. |
+
+All of them check `prefers-reduced-motion` and stay still when it is on.
+
+## Credits
+
+- [anime.js](https://github.com/juliangarnier/anime) by Julian Garnier, MIT License. Every animation here runs on it.
+- [d3-geo](https://github.com/d3/d3-geo), [topojson-client](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) by Mike Bostock, ISC License.
+- Coastlines from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+
+Full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,491 @@
+/* Jb-Animations: space. Import once: `import "jb-animations/space.css"` (or src/lib/space/space.css). */
+
+/* ---------- Sky stage: the backdrop behind every page ---------- */
+.backdrop-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0b0e14;
+}
+
+/* Each sky is its own compositor layer, so the camera moves it without repainting it. */
+.backdrop-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  contain: layout paint;
+}
+
+/* Deep space is drawn well past the screen edges, so the camera can pull back or zoom without showing them. */
+.backdrop-layer[data-sky="dark"] {
+  inset: -45%;
+}
+
+/* The telescope's eyepiece: a circle of clear sky in soft darkness, scaled on the GPU compositor
+   so it never repaints a full-screen radial gradient per frame or shows a hard edge. */
+.backdrop-scope {
+  --scope: 130vmax;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%,
+      transparent calc(var(--scope) * 0.58),
+      rgba(2, 3, 10, 0.5) calc(var(--scope) * 0.95),
+      rgba(2, 3, 10, 0.96) calc(var(--scope) * 1.3));
+}
+
+/* Transient atmospheric column shown only during theme transitions: Exosphere -> Mesosphere -> Stratosphere -> Troposphere.
+   Oversized vertically (-50vh to 270vh) so neither edge can ever enter the viewport. */
+/* The atmosphere, as one tall column the camera passes through (BackdropStage.tsx): from the bottom up,
+   the bright blue troposphere with its cloud decks, the deep blue stratosphere, the indigo mesosphere with
+   noctilucent wisps, the thin green airglow at its edge, then the black of space. */
+.backdrop-atmo {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: -50vh;
+  height: 320vh;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  contain: layout paint;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(2, 4, 12, 0.6) 12%,
+    rgba(8, 12, 34, 0.85) 22%,
+    rgba(24, 30, 82, 0.9) 31%,
+    rgba(30, 58, 138, 0.88) 42%,
+    rgba(52, 104, 196, 0.85) 54%,
+    rgba(104, 160, 226, 0.82) 66%,
+    rgba(162, 198, 238, 0.75) 78%,
+    rgba(240, 216, 176, 0.5) 90%,
+    transparent 100%
+  );
+}
+.backdrop-atmo i {
+  position: absolute;
+  display: block;
+}
+/* Clouds are drawn tall and soft: rushing past, they read as moving fast. */
+.atmo-cloud {
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.35) 55%, transparent 75%);
+}
+.atmo-cloud.is-thin {
+  height: 6%;
+  opacity: 0.6;
+}
+.atmo-wisp {
+  height: 1.4%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(190, 220, 255, 0.55), transparent 72%);
+}
+.atmo-airglow {
+  left: 0;
+  right: 0;
+  top: 17%;
+  height: 2.2%;
+  background: linear-gradient(to bottom, transparent, rgba(120, 255, 170, 0.35) 45%, rgba(210, 255, 150, 0.25) 55%, transparent);
+}
+
+/* Radial hyperspeed star-streaks radiating from the center vanishing point during space travel. */
+/* The warp field (warpField.ts): one canvas of streaking stars, drawn only during the jump. */
+.backdrop-warp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Fades out toward the middle, so the streaks pour out of the eyepiece rather than sit on the centre. */
+  mask-image: radial-gradient(circle at 50% 50%, transparent 4%, #000 26%);
+}
+
+/* While the sky moves between themes, the containers passed to <SkyStage followers> follow its colour. */
+html.sky-shifting .jb-follow {
+  background-color: var(--sky-follow-bg) !important;
+  border-color: var(--sky-follow-border) !important;
+  color: var(--sky-follow-ink) !important;
+  /* No backdrop blur while the sky moves: re-blurring a moving backdrop every frame stutters. */
+  backdrop-filter: none !important;
+  transition: none !important;
+}
+
+/* ---------- Space backdrop (Dark theme) ---------- */
+.space {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 90% 80% at 49% 45%, #17243a 0%, #10151f 55%, #0b0e14 100%);
+}
+
+.space i {
+  position: absolute;
+  display: block;
+}
+
+.space-haze {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 45% 30% at 22% 30%, rgba(80, 110, 190, 0.12), transparent 70%),
+    radial-gradient(ellipse 40% 28% at 78% 72%, rgba(150, 90, 170, 0.08), transparent 70%);
+}
+
+.space-stars {
+  inset: 0 -420px 0 0;
+  will-change: transform;
+}
+
+.space-stars.is-far {
+  opacity: 0.7;
+  background:
+    radial-gradient(1px 1px at 12% 18%, #dbe8ff 60%, transparent 62%) 0 0 / 170px 150px,
+    radial-gradient(1px 1px at 63% 71%, #dbe8ff 60%, transparent 62%) 0 0 / 230px 190px,
+    radial-gradient(1px 1px at 37% 44%, #c9d6f0 60%, transparent 62%) 0 0 / 130px 210px;
+}
+
+.space-stars.is-near {
+  background:
+    radial-gradient(1.6px 1.6px at 22% 31%, #ffffff 55%, transparent 65%) 0 0 / 340px 290px,
+    radial-gradient(1.3px 1.3px at 74% 64%, #ffe7c8 55%, transparent 65%) 0 0 / 420px 360px,
+    radial-gradient(1.4px 1.4px at 48% 12%, #e4ecff 55%, transparent 65%) 0 0 / 280px 330px;
+}
+
+/* ---------- Dawn Orbit backdrop (Dawn theme) ---------- */
+.dawn {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #a7aee6 0%, #bcb0e2 26%, #d8b4d8 48%, #efb7c1 64%, #f8c9a4 78%, #ffd98e 88%);
+}
+
+.dawn i,
+.dawn canvas,
+.dawn div {
+  position: absolute;
+  display: block;
+}
+
+/* Warm light thrown up from the sunrise. */
+.dawn-wash {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 38% at 68% 86%, rgba(255, 211, 107, 0.75), transparent 70%),
+    radial-gradient(ellipse 90% 30% at 50% 88%, rgba(240, 150, 170, 0.45), transparent 75%);
+}
+
+/* Stars only where the sky is darkest: they fade out toward the bright edge. */
+.dawn-stars {
+  inset: 0;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 30%, transparent 52%);
+}
+
+.dawn-star {
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.85), 0 0 2px rgba(31, 42, 92, 0.4);
+  opacity: 0.5;
+}
+
+/* The Earth in daylight: a pale blue curve, so text over it stays readable. */
+.dawn-earth {
+  left: 50%;
+  top: calc(100% - 15vh);
+  width: 320vmax;
+  height: 320vmax;
+  margin-left: -160vmax;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 0%, #a9c8ee 0%, #7eaae0 3%, #5b93d3 8%);
+  box-shadow:
+    0 -2px 0 rgba(255, 246, 230, 0.95),
+    0 -6px 18px rgba(255, 190, 200, 0.9),
+    0 -24px 70px rgba(217, 128, 154, 0.5),
+    0 -40px 120px rgba(255, 211, 107, 0.45);
+}
+
+/* The turning surface: carries the clouds round when the page changes. */
+.dawn-surface {
+  inset: 0;
+  will-change: transform;
+}
+
+.dawn-clouds {
+  will-change: transform;
+  top: 0;
+  left: 0;
+  width: calc(100% + 24vmax);
+  height: 12vmax;
+  opacity: 0.7;
+  background:
+    radial-gradient(ellipse 7vmax 0.9vmax at 4vmax 1.6vmax, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(ellipse 5vmax 0.7vmax at 14vmax 3.2vmax, rgba(255, 255, 255, 0.7), transparent 70%),
+    radial-gradient(ellipse 9vmax 1.1vmax at 19vmax 0.9vmax, rgba(255, 255, 255, 0.75), transparent 70%),
+    radial-gradient(ellipse 6vmax 1vmax at 9vmax 5.2vmax, rgba(255, 255, 255, 0.55), transparent 70%);
+  background-size: 24vmax 7vmax;
+}
+
+.dawn-limb {
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 3px 3px rgba(255, 240, 225, 0.9),
+    inset 0 10px 28px rgba(190, 215, 255, 0.75);
+}
+
+/* The continents, drawn on the planet's resting view (globe.ts). The canvas covers the screen, offset inside
+   the planet so its pixels line up with the viewport; the planet's round edge clips it. */
+.dawn-land {
+  left: calc(160vmax - 50vw);
+  top: -85vh;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* The sky streaking past while the Earth turns under a page change (skyStreaks.ts). */
+.dawn-streaks {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The Sun breaking over the limb, with a flat flare along the horizon. */
+.dawn-sun {
+  left: 68%;
+  top: calc(85vh + 2px);
+  width: 30vmax;
+  height: 30vmax;
+  margin: -15vmax 0 0 -15vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+      #ffffff 0%,
+      #fff6dc 3%,
+      rgba(255, 220, 130, 0.92) 7%,
+      rgba(255, 190, 110, 0.5) 18%,
+      rgba(232, 130, 150, 0.16) 38%,
+      transparent 62%);
+}
+
+.dawn-rays {
+  left: 68%;
+  top: calc(85vh + 2px);
+  width: 110vw;
+  height: 2.4vh;
+  margin: -1.2vh 0 0 -55vw;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 244, 210, 0.95), rgba(255, 200, 130, 0.38) 40%, transparent 70%);
+}
+
+/* ---------- Starry sky (StarrySky.tsx) ---------- */
+.sky {
+  --sky-star: #dbe8ff;
+  overflow: hidden;
+}
+.sky.is-dawn {
+  --sky-star: #ffffff;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 88%);
+}
+.sky.is-dawn .sky-turn svg {
+  filter: drop-shadow(0 0 1.5px rgba(31, 42, 92, 0.6));
+}
+.sky,
+.sky-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sky-turn {
+  position: absolute;
+  will-change: transform;
+}
+.sky-turn svg {
+  display: block;
+  overflow: visible;
+}
+.sky-star {
+  fill: var(--sky-star);
+}
+.sky-shape {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sky-shape.is-line {
+  fill: none;
+  stroke: var(--sky-star);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sky-trail {
+  fill: none;
+  stroke: var(--sky-star);
+  stroke-width: 1;
+  opacity: 0.1;
+  stroke-linecap: round;
+  stroke-dasharray: 2 10;
+}
+.sky-meteor {
+  position: absolute;
+  width: 110px;
+  height: 1.5px;
+  margin-left: -110px;
+  transform-origin: 100% 50%;
+  background: linear-gradient(90deg, transparent, var(--sky-star));
+  opacity: 0;
+}
+
+
+/* ---------- Event horizon (EventHorizon.tsx) ---------- */
+/* Fixed colours: space is dark whatever the page theme. */
+.horizon {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.horizon.is-live {
+  display: block;
+  /* Its own layer above both page pictures, drawn live. */
+  view-transition-name: horizon;
+}
+
+/* Behind the pages while they bend: open space. */
+html.vt-horizon::view-transition {
+  background:
+    radial-gradient(1.5px 1.5px at 22% 31%, #dbe8ff 50%, transparent 52%) 0 0 / 340px 290px,
+    radial-gradient(1px 1px at 68% 72%, #dbe8ff 50%, transparent 52%) 0 0 / 210px 250px,
+    radial-gradient(1px 1px at 81% 18%, #ffd7ae 50%, transparent 52%) 0 0 / 170px 190px,
+    #02030a;
+}
+
+/* The pictures bend inside too: see the filters in EventHorizon.tsx. */
+/* Filtered as a pair, so the bending happens in screen space around the hole, whatever each picture's transform. */
+html.vt-horizon.hz-pulling::view-transition-image-pair(root) {
+  filter: url(#hz-bend-in);
+}
+
+html.vt-horizon.hz-pushing::view-transition-image-pair(root) {
+  filter: url(#hz-bend-out);
+}
+
+.hz-lens {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html.vt-horizon::view-transition-group(*),
+html.vt-horizon::view-transition-old(*),
+html.vt-horizon::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.hz-void {
+  fill: #02030a;
+}
+
+/* Stars bent by the hole: the outer image smeared round it, a faint echo on the far side. */
+.hz-star {
+  fill: #e8f0ff;
+}
+
+.hz-star.is-warm {
+  fill: #ffe2c0;
+}
+
+.hz-star.is-echo {
+  fill: #cfe0ff;
+}
+
+/* The far side of the disk, its light bent over the top and under the bottom of the hole. */
+.hz-arcs {
+  transform-origin: 0 0;
+}
+
+.hz-arc {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.hz-arc.is-back {
+  stroke: #ffcf94;
+  stroke-width: 4;
+  stroke-opacity: 0.85;
+  filter: drop-shadow(0 0 6px rgba(255, 157, 77, 0.9));
+}
+
+.hz-arc.is-under {
+  stroke: #ffe9cc;
+  stroke-width: 1.6;
+  stroke-opacity: 0.6;
+}
+
+.hz-streak {
+  fill: none;
+  stroke: #fff4e0;
+  stroke-linecap: round;
+}
+
+.hz-streak.is-warm {
+  stroke: #ff9d4d;
+}
+
+.hz-streak.is-cool {
+  stroke: #3db4ff;
+}
+
+.hz-band {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.hz-band.is-outer {
+  stroke: #3db4ff;
+  stroke-width: 1;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 90 34;
+}
+
+.hz-band.is-middle {
+  stroke: #ff9d4d;
+  stroke-width: 2.5;
+  stroke-opacity: 0.85;
+  stroke-dasharray: 160 22;
+}
+
+.hz-band.is-inner {
+  stroke: #fff4e0;
+  stroke-width: 1.5;
+  stroke-dasharray: 60 14;
+}
+
+.hz-ring,
+.hz-exit {
+  fill: none;
+  stroke: #fff4e0;
+  stroke-width: 2;
+}
+
+.hz-exit.is-glow {
+  stroke: #ff9d4d;
+  stroke-width: 16;
+  stroke-opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .horizon {
+    display: none !important;
+  }
+}
+

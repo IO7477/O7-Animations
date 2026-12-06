@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// `base: "./"` keeps the built showcase working from any sub-path, such as GitHub Pages.
+// Relative asset paths: the built showcase works at the root (Vercel) or from any sub-path.
 export default defineConfig({
   base: "./",
   plugins: [react()],

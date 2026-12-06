@@ -19,7 +19,7 @@ npm run dev      # http://localhost:5173
 npm run build    # type-check, then build to dist/
 ```
 
-Pushing to `main` deploys the showcase to GitHub Pages (see `.github/workflows/pages.yml`). Turn it on once in the repository's **Settings → Pages → Source: GitHub Actions**.
+The live showcase is hosted on Vercel: import the repo there and it is detected as a Vite project (build `npm run build`, output `dist`).
 
 ## Use the animations
 

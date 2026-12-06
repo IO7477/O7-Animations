@@ -839,8 +839,8 @@ export function SpacePage() {
         <p className="jb-kicker jb-reveal">Page 01 · Space</p>
         <h1 className="jb-hero-title">Space</h1>
         <p className="jb-lede jb-reveal">
-          Skies, jumps and black holes, built for the GENESIS site and pulled out into reusable pieces. Everything moves
-          with anime.js. Each one plays in its own box below: move its sliders, then copy the code with your settings.
+          Starry skies, telescope jumps, hyperspeed warps and black holes, ready to drop into your own project. Everything
+          moves with anime.js. Each one plays in its own box below: tweak its settings, then copy the code with your values.
         </p>
         <p className="jb-hero-hint jb-reveal">Respects reduced motion: with it on, the scenes stay still.</p>
       </section>

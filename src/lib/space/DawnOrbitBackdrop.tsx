@@ -20,14 +20,26 @@ export const EARTH_TURN_MS = 860;
 const TURN_ANGLE = 42;
 const TURN_EVENT = "jb:earth-turn";
 
-type TurnDetail = { to: LonLat; dir: 1 | -1; duration: number };
+type TurnDetail = { to: LonLat; dir: 1 | -1; duration: number; within?: Element | null };
 
 /**
  * Turn the Dawn Orbit planet so `to` ([longitude, latitude]) rests on the horizon. `dir` 1 carries everything to the
  * right (the land slides east under the eye, as the Earth really turns when you travel west).
  */
-export function turnEarth(to: LonLat, { dir = 1, duration = EARTH_TURN_MS }: { dir?: 1 | -1; duration?: number } = {}) {
-  window.dispatchEvent(new CustomEvent<TurnDetail>(TURN_EVENT, { detail: { to, dir, duration } }));
+export function turnEarth(
+  to: LonLat,
+  {
+    dir = 1,
+    duration = EARTH_TURN_MS,
+    within = null,
+  }: {
+    dir?: 1 | -1;
+    duration?: number;
+    /** Only turn the planets inside this element (by default every mounted Dawn Orbit turns). */
+    within?: Element | null;
+  } = {},
+) {
+  window.dispatchEvent(new CustomEvent<TurnDetail>(TURN_EVENT, { detail: { to, dir, duration, within } }));
 }
 
 /** Stars in the upper sky: [x %, y %, radius px]. Fixed, so the sky looks designed rather than noisy. */
@@ -56,7 +68,7 @@ const STARS: [number, number, number][] = [
 ];
 
 /**
- * The Dawn Orbit sky. Fills its positioned parent; built for a full-screen, fixed backdrop.
+ * The Dawn Orbit sky. Fills its positioned parent: full-screen behind a page, or inside any box.
  * `place` is the [longitude, latitude] resting on the horizon when it mounts (the Philippines by default).
  */
 export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}) {
@@ -83,8 +95,9 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
     let toward: LonLat = face;
     const paintLand = (t = 0) => {
       if (!globeData) return;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (!w || !h) return;
       landCtx ??= fitCanvas(q<HTMLCanvasElement>(".dawn-land"), w, h);
       drawGlobe(landCtx, w, h, globeData, between(restView(w, h, face), restView(w, h, toward), t), {
         sea: 0,
@@ -95,11 +108,12 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
         tone: 0,
       });
     };
-    const onResize = () => {
+    // The box can change size without the window doing so.
+    const ro = new ResizeObserver(() => {
       landCtx = null;
       paintLand();
-    };
-    window.addEventListener("resize", onResize);
+    });
+    ro.observe(el);
     let alive = true;
     void loadLand().then((data) => {
       if (!alive) return;
@@ -107,9 +121,13 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
       paintLand();
     });
 
+    // Container units, in px: a box is measured once here.
+    const cqh = (n: number) => (el.clientHeight * n) / 100;
+    const cqmax = (n: number) => (Math.max(el.clientWidth, el.clientHeight) * n) / 100;
+
     // Sunrise: the Earth rises into view, the Sun breaks over its edge and the sky warms.
     const rise: Timeline = createTimeline({ defaults: { ease: "outCubic" } })
-      .add(earth, { translateY: ["6vh", "0vh"], duration: 1400 }, 0)
+      .add(earth, { translateY: [cqh(6), 0], duration: 1400 }, 0)
       .add(wash, { opacity: [0.35, 1], duration: 1500, ease: "inOutSine" }, 0)
       .add(glow, { opacity: [0, 1], scale: [0.45, 1], duration: 1300, ease: "outExpo" }, 250)
       .add(rays, { opacity: [0, 1], scaleX: [0.3, 1], duration: 1200 }, 450)
@@ -119,7 +137,7 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
     const loops: JSAnimation[] = [
       // The planet turns slowly beneath the station.
       animate(q<HTMLElement>(".dawn-clouds"), {
-        translateX: ["0vmax", "-24vmax"],
+        translateX: [0, -cqmax(24)],
         duration: 90000,
         ease: "linear",
         loop: true,
@@ -160,7 +178,8 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
     const streaks = createSkyStreaks(q<HTMLCanvasElement>(".dawn-streaks"));
     let turning: Timeline | null = null;
     const onTurn = (e: Event) => {
-      const { to, dir, duration } = (e as CustomEvent<TurnDetail>).detail;
+      const { to, dir, duration, within } = (e as CustomEvent<TurnDetail>).detail;
+      if (within && !within.contains(el)) return;
       turning?.revert();
       // A turn cut short starts from wherever the globe was heading.
       face = toward;
@@ -173,8 +192,8 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
       streaks.start((TURN_ANGLE * Math.PI) / 180);
       const clock = { turned: 0 };
       turning = createTimeline({ defaults: { ease: "inOutSine" } })
-        // One whole cloud period (24vmax), so the surface ends where it began and nothing jumps.
-        .add(surface, { translateX: ["0vmax", `${dir * 24}vmax`], duration }, 0)
+        // One whole cloud period (24cqmax), so the surface ends where it began and nothing jumps.
+        .add(surface, { translateX: [0, dir * cqmax(24)], duration }, 0)
         .add(sky, { opacity: [1, 0, 0, 1], duration }, 0)
         .add(
           clock,
@@ -191,7 +210,7 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
         )
         .call(() => {
           streaks.clear();
-          utils.set(surface, { translateX: "0vmax" });
+          utils.set(surface, { translateX: 0 });
           face = toward;
           paintLand();
         }, duration);
@@ -215,7 +234,7 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
     return () => {
       alive = false;
       window.removeEventListener(TURN_EVENT, onTurn);
-      window.removeEventListener("resize", onResize);
+      ro.disconnect();
       turning?.revert();
       window.clearTimeout(begin);
       stop();

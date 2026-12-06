@@ -38,12 +38,15 @@ export type SkyStageProps = {
   theme: SkyName;
   /** Called at the moment the new sky has taken over: the right time to switch the page's own colours. */
   onArrive?: (theme: SkyName) => void;
-  /** Containers (CSS selector) whose background, border and text follow the sky's colour during a move. */
+  /** Containers (CSS selector) whose background, border and text follow the sky's colour during a move. "" for none. */
   followers?: string;
+  /** Play inside the positioned parent instead of fixed full-screen behind the page. */
+  contained?: boolean;
 };
 
-/** A fixed, full-screen sky behind the page that moves like a telescope when `theme` changes. */
-export function SkyStage({ theme, onArrive, followers = SKY_FOLLOWERS }: SkyStageProps) {
+/** A sky behind the page (or inside a box, with `contained`) that moves like a telescope when `theme` changes. */
+export function SkyStage({ theme, onArrive, followers = SKY_FOLLOWERS, contained = false }: SkyStageProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
   const [layers, setLayers] = useState<Layer[]>([{ theme, key: 0 }]);
   const refs = useRef(new Map<number, HTMLDivElement>());
   const moving = useRef<Timeline | null>(null);
@@ -83,7 +86,7 @@ export function SkyStage({ theme, onArrive, followers = SKY_FOLLOWERS }: SkyStag
       moving.current = null;
       const root = document.documentElement;
       root.classList.remove("sky-shifting");
-      for (const el of document.querySelectorAll<HTMLElement>(follow.current)) {
+      for (const el of (follow.current ? document.querySelectorAll<HTMLElement>(follow.current) : [])) {
         for (const v of FOLLOW_VARS) el.style.removeProperty(v);
       }
       warp.current?.stop();
@@ -108,7 +111,7 @@ export function SkyStage({ theme, onArrive, followers = SKY_FOLLOWERS }: SkyStag
       return;
     }
     if (!warp.current && warpRef.current) warp.current = createWarp(warpRef.current);
-    const { tl, at } = camera(from.theme, to.theme, oldEl, newEl, scopeRef.current, atmoRef.current, warp.current, follow.current);
+    const { tl, at } = camera(from.theme, to.theme, oldEl, newEl, scopeRef.current, atmoRef.current, warp.current, follow.current, stageRef.current!);
     tl.call(land, at);
     tl.then(settle);
     moving.current = tl;
@@ -121,7 +124,7 @@ export function SkyStage({ theme, onArrive, followers = SKY_FOLLOWERS }: SkyStag
     () => () => {
       moving.current?.revert();
       document.documentElement.classList.remove("sky-shifting");
-      for (const el of document.querySelectorAll<HTMLElement>(follow.current)) {
+      for (const el of (follow.current ? document.querySelectorAll<HTMLElement>(follow.current) : [])) {
         for (const v of FOLLOW_VARS) el.style.removeProperty(v);
       }
     },
@@ -129,7 +132,7 @@ export function SkyStage({ theme, onArrive, followers = SKY_FOLLOWERS }: SkyStag
   );
 
   return (
-    <div className="backdrop-stage" aria-hidden="true">
+    <div ref={stageRef} className={`backdrop-stage${contained ? " is-contained" : ""}`} aria-hidden="true">
       {layers.map((layer) => (
         <div
           key={layer.key}
@@ -170,9 +173,7 @@ export function SkyStage({ theme, onArrive, followers = SKY_FOLLOWERS }: SkyStag
  * (plus-lighter) so the change never dips through grey, and the magnification runs on a log scale, the
  * way a telescope's zoom looks.
  */
-/** The eyepiece's clear radius: open past the screen's corners, and closed in round the middle. */
-const OPEN = "130vmax";
-const CLOSED = "28vmax";
+/* The eyepiece's clear radius: open past the screen's corners (130cqmax), and closed in round the middle (28cqmax). */
 
 type ColorStop = {
   t: number;
@@ -225,7 +226,13 @@ function camera(
   atmo: HTMLElement | null,
   warp: Warp | null,
   followers: string,
+  stage: HTMLElement,
 ): { tl: Timeline; at: number } {
+  // Container units in px, so every move fits the stage, full-screen or boxed.
+  const vh = (n: number) => `${((stage.clientHeight * n) / 100).toFixed(1)}px`;
+  const vmax = (n: number) => `${((Math.max(stage.clientWidth, stage.clientHeight) * n) / 100).toFixed(1)}px`;
+  const OPEN = vmax(130);
+  const CLOSED = vmax(28);
   const tl = createTimeline({ defaults: { ease: "inOutSine" } });
   utils.set(newEl, { opacity: 0, mixBlendMode: "plus-lighter" });
   // Anything else on the page can follow the move: the camera says where it is heading (0 = top of the screen,
@@ -237,7 +244,7 @@ function camera(
   const followSkyColours = (stops: ColorStop[], duration: number) => {
     // Set only on the containers that use them, so a colour step restyles a few boxes, not the whole page.
     const root = document.documentElement;
-    const boxes = Array.from(document.querySelectorAll<HTMLElement>(followers));
+    const boxes = followers ? Array.from(document.querySelectorAll<HTMLElement>(followers)) : [];
     let last = "";
     const apply = (t: number) => {
       const c = sampleStops(stops, t);
@@ -250,6 +257,7 @@ function camera(
         el.style.setProperty("--sky-follow-ink", c.ink);
       }
     };
+    if (!boxes.length) return;
     apply(0);
     root.classList.add("sky-shifting");
     const p = { v: 0 };
@@ -326,7 +334,7 @@ function camera(
 
   // While the Dawn sky slides, its top edge is feathered (--fade) so it never shows as a line.
   const feather = (el: HTMLElement) => {
-    el.style.setProperty("--fade", "0vh");
+    el.style.setProperty("--fade", "0px");
     el.style.setProperty("mask-image", "linear-gradient(to bottom, transparent 0, #000 var(--fade))");
     tl.then(() => {
       el.style.removeProperty("mask-image");
@@ -351,10 +359,10 @@ function camera(
     zoomInto(oldEl, 1.28, 1, 650, 600, "inOutSine");
     // 3. Pan up through the atmospheric layers (Troposphere -> Stratosphere -> Mesosphere -> Exosphere)
     feather(oldEl);
-    tl.add(oldEl, { translateY: ["0vh", "44vh"], "--fade": ["0vh", "55vh"], duration: 950, ease: "inOutCubic" }, 750);
+    tl.add(oldEl, { translateY: ["0px", vh(44)], "--fade": ["0px", vh(55)], duration: 950, ease: "inOutCubic" }, 750);
     if (atmo) {
-      utils.set(atmo, { opacity: 0, translateY: "-115vh" });
-      tl.add(atmo, { translateY: ["-115vh", "15vh"], duration: 1200, ease: "inOutCubic" }, 650)
+      utils.set(atmo, { opacity: 0, translateY: vh(-115) });
+      tl.add(atmo, { translateY: [vh(-115), vh(15)], duration: 1200, ease: "inOutCubic" }, 650)
         .add(atmo, { opacity: [0, 0.9], duration: 420, ease: "outSine" }, 650)
         .add(atmo, { opacity: [0.9, 0], duration: 520, ease: "inSine" }, 1320);
     }
@@ -380,17 +388,17 @@ function camera(
   runWarp(120, 1300, 0.94);
   // 3. Descend through Exosphere -> Mesosphere -> Stratosphere -> Troposphere into Dawn
   if (atmo) {
-    utils.set(atmo, { opacity: 0, translateY: "15vh" });
-    tl.add(atmo, { translateY: ["15vh", "-115vh"], duration: 1180, ease: "inOutCubic" }, 450)
+    utils.set(atmo, { opacity: 0, translateY: vh(15) });
+    tl.add(atmo, { translateY: [vh(15), vh(-115)], duration: 1180, ease: "inOutCubic" }, 450)
       .add(atmo, { opacity: [0, 0.88], duration: 380, ease: "outSine" }, 450)
       .add(atmo, { opacity: [0.88, 0], duration: 500, ease: "inSine" }, 1120);
   }
   swapSkies(620, 680);
   feather(newEl);
   newEl.style.scale = "1.38";
-  utils.set(newEl, { translateY: "36vh" });
+  utils.set(newEl, { translateY: vh(36) });
   zoomInto(newEl, 1.38, 1, 1250, 580, "outCubic");
-  tl.add(newEl, { translateY: ["36vh", "0vh"], "--fade": ["55vh", "0vh"], duration: 1200, ease: "outCubic" }, 580);
+  tl.add(newEl, { translateY: [vh(36), "0px"], "--fade": [vh(55), "0px"], duration: 1200, ease: "outCubic" }, 580);
 
   return { tl, at: 1250 };
 }

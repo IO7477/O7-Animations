@@ -7,7 +7,7 @@ Every piece started life on the GENESIS site and was pulled out here so it can b
 
 | Page | What's on it |
 |---|---|
-| **01 · Space** | Deep Space and Dawn Orbit skies, the telescope jump between them, the Earth turn, the warp field, the event horizon page change, a starry sky and morphing stars |
+| **01 · Space** | Deep Space and Dawn Orbit skies, the telescope jump between them, the Earth turn, the warp field, the event horizon, a starry sky and morphing stars. Each plays in its own box. |
 
 More pages (interface, text, data) will follow.
 
@@ -36,11 +36,14 @@ import { SkyStage, EventHorizonOverlay, runEventHorizon, fadeThemeColours } from
 |---|---|
 | `<SpaceBackdrop />` | Deep space: two depths of drifting stars over a faint haze. Pauses off screen. |
 | `<DawnOrbitBackdrop place={[lon, lat]} />` | Orbit at sunrise over the real Earth. Plays a sunrise on mount. |
-| `turnEarth(to, { dir, duration })` | Spins the Dawn Orbit planet to another place, with the sky smearing into streaks. |
-| `<SkyStage theme followers onArrive />` | Full-screen sky that switches between `"dark"` and `"dawn"` with the telescope jump: eyepiece, atmosphere layers and a hyperspeed warp. `onArrive` fires when the page's colours should change. |
+
+Every sky fills its positioned parent, so each one works full-screen or inside a card.
+| `turnEarth(to, { dir, duration, within })` | Spins the Dawn Orbit planet to another place, with the sky smearing into streaks. `within` limits it to the planets inside one element. |
+| `<SkyStage theme followers onArrive contained />` | Sky (full-screen, or inside a box with `contained`) that switches between `"dark"` and `"dawn"` with the telescope jump: eyepiece, atmosphere layers and a hyperspeed warp. `onArrive` fires when the page's colours should change. |
 | `fadeThemeColours()` | Adds `html.theme-shifting` for 750 ms so your CSS can fade colours instead of snapping. |
-| `playWarp(canvas, { duration, heading })` / `createWarp(canvas)` | The hyperspeed warp field on any full-screen canvas. |
-| `<EventHorizonOverlay />` + `runEventHorizon(update, dir)` | Page change through a black hole, using View Transitions. Returns `false` when unsupported so you can fall back. |
+| `playWarp(canvas, { duration, heading })` / `createWarp(canvas)` | The hyperspeed warp field on any canvas; it sizes itself to the canvas's box. |
+| `<HorizonBox view dir>` | A black hole inside a box: when `view` changes, the box's content falls in as one piece and the new content spins out. |
+| `<EventHorizonOverlay />` + `runEventHorizon(update, dir)` | The same crossing for the whole page, using View Transitions. Returns `false` when unsupported so you can fall back. |
 | `<StarrySky pole seed speed meteors />` | A living night sky for any positioned box. Add `className="is-dawn"` for a light background. |
 | `<MorphingStar name size color />` | A hand-drawn star that breathes between two outlines and springs a turn on hover. |
 

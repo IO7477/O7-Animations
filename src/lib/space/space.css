@@ -3,11 +3,19 @@
 /* ---------- Sky stage: the backdrop behind every page ---------- */
 .backdrop-stage {
   position: fixed;
+  /* Sizes inside are in container units, so the same sky works full-screen or in a box. */
+  container-type: size;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
   background: #0b0e14;
+}
+
+/* In a box instead of full-screen: <SkyStage contained />. */
+.backdrop-stage.is-contained {
+  position: absolute;
+  z-index: auto;
 }
 
 /* Each sky is its own compositor layer, so the camera moves it without repainting it. */
@@ -27,7 +35,7 @@
 /* The telescope's eyepiece: a circle of clear sky in soft darkness, scaled on the GPU compositor
    so it never repaints a full-screen radial gradient per frame or shows a hard edge. */
 .backdrop-scope {
-  --scope: 130vmax;
+  --scope: 130cqmax;
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -39,7 +47,7 @@
 }
 
 /* Transient atmospheric column shown only during theme transitions: Exosphere -> Mesosphere -> Stratosphere -> Troposphere.
-   Oversized vertically (-50vh to 270vh) so neither edge can ever enter the viewport. */
+   Oversized vertically (-50cqh to 270cqh) so neither edge can ever enter the viewport. */
 /* The atmosphere, as one tall column the camera passes through (BackdropStage.tsx): from the bottom up,
    the bright blue troposphere with its cloud decks, the deep blue stratosphere, the indigo mesosphere with
    noctilucent wisps, the thin green airglow at its edge, then the black of space. */
@@ -47,8 +55,8 @@
   position: absolute;
   left: -10%;
   right: -10%;
-  top: -50vh;
-  height: 320vh;
+  top: -50cqh;
+  height: 320cqh;
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -158,6 +166,7 @@ html.sky-shifting .jb-follow {
 /* ---------- Dawn Orbit backdrop (Dawn theme) ---------- */
 .dawn {
   position: absolute;
+  container-type: size;
   inset: 0;
   overflow: hidden;
   background: linear-gradient(to bottom, #a7aee6 0%, #bcb0e2 26%, #d8b4d8 48%, #efb7c1 64%, #f8c9a4 78%, #ffd98e 88%);
@@ -194,10 +203,10 @@ html.sky-shifting .jb-follow {
 /* The Earth in daylight: a pale blue curve, so text over it stays readable. */
 .dawn-earth {
   left: 50%;
-  top: calc(100% - 15vh);
-  width: 320vmax;
-  height: 320vmax;
-  margin-left: -160vmax;
+  top: calc(100% - 15cqh);
+  width: 320cqmax;
+  height: 320cqmax;
+  margin-left: -160cqmax;
   border-radius: 50%;
   overflow: hidden;
   background: radial-gradient(circle at 50% 0%, #a9c8ee 0%, #7eaae0 3%, #5b93d3 8%);
@@ -218,15 +227,15 @@ html.sky-shifting .jb-follow {
   will-change: transform;
   top: 0;
   left: 0;
-  width: calc(100% + 24vmax);
-  height: 12vmax;
+  width: calc(100% + 24cqmax);
+  height: 12cqmax;
   opacity: 0.7;
   background:
-    radial-gradient(ellipse 7vmax 0.9vmax at 4vmax 1.6vmax, rgba(255, 255, 255, 0.85), transparent 70%),
-    radial-gradient(ellipse 5vmax 0.7vmax at 14vmax 3.2vmax, rgba(255, 255, 255, 0.7), transparent 70%),
-    radial-gradient(ellipse 9vmax 1.1vmax at 19vmax 0.9vmax, rgba(255, 255, 255, 0.75), transparent 70%),
-    radial-gradient(ellipse 6vmax 1vmax at 9vmax 5.2vmax, rgba(255, 255, 255, 0.55), transparent 70%);
-  background-size: 24vmax 7vmax;
+    radial-gradient(ellipse 7cqmax 0.9cqmax at 4cqmax 1.6cqmax, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(ellipse 5cqmax 0.7cqmax at 14cqmax 3.2cqmax, rgba(255, 255, 255, 0.7), transparent 70%),
+    radial-gradient(ellipse 9cqmax 1.1cqmax at 19cqmax 0.9cqmax, rgba(255, 255, 255, 0.75), transparent 70%),
+    radial-gradient(ellipse 6cqmax 1cqmax at 9cqmax 5.2cqmax, rgba(255, 255, 255, 0.55), transparent 70%);
+  background-size: 24cqmax 7cqmax;
 }
 
 .dawn-limb {
@@ -240,10 +249,10 @@ html.sky-shifting .jb-follow {
 /* The continents, drawn on the planet's resting view (globe.ts). The canvas covers the screen, offset inside
    the planet so its pixels line up with the viewport; the planet's round edge clips it. */
 .dawn-land {
-  left: calc(160vmax - 50vw);
-  top: -85vh;
-  width: 100vw;
-  height: 100vh;
+  left: calc(160cqmax - 50cqw);
+  top: -85cqh;
+  width: 100cqw;
+  height: 100cqh;
 }
 
 /* The sky streaking past while the Earth turns under a page change (skyStreaks.ts). */
@@ -256,10 +265,10 @@ html.sky-shifting .jb-follow {
 /* The Sun breaking over the limb, with a flat flare along the horizon. */
 .dawn-sun {
   left: 68%;
-  top: calc(85vh + 2px);
-  width: 30vmax;
-  height: 30vmax;
-  margin: -15vmax 0 0 -15vmax;
+  top: calc(85cqh + 2px);
+  width: 30cqmax;
+  height: 30cqmax;
+  margin: -15cqmax 0 0 -15cqmax;
   border-radius: 50%;
   background: radial-gradient(circle,
       #ffffff 0%,
@@ -272,10 +281,10 @@ html.sky-shifting .jb-follow {
 
 .dawn-rays {
   left: 68%;
-  top: calc(85vh + 2px);
-  width: 110vw;
-  height: 2.4vh;
-  margin: -1.2vh 0 0 -55vw;
+  top: calc(85cqh + 2px);
+  width: 110cqw;
+  height: 2.4cqh;
+  margin: -1.2cqh 0 0 -55cqw;
   background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 244, 210, 0.95), rgba(255, 200, 130, 0.38) 40%, transparent 70%);
 }
 
@@ -489,3 +498,41 @@ html.vt-horizon::view-transition-new(*) {
   }
 }
 
+
+/* ---------- Horizon box (HorizonBox.tsx): the event horizon inside a box ---------- */
+.horizon-box {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  /* Open space shows behind the content while it falls. */
+  background:
+    radial-gradient(1.5px 1.5px at 22% 31%, #dbe8ff 50%, transparent 52%) 0 0 / 340px 290px,
+    radial-gradient(1px 1px at 68% 72%, #dbe8ff 50%, transparent 52%) 0 0 / 210px 250px,
+    radial-gradient(1px 1px at 81% 18%, #ffd7ae 50%, transparent 52%) 0 0 / 170px 190px,
+    #02030a;
+}
+
+.horizon-box-bend,
+.horizon-box-page {
+  position: absolute;
+  inset: 0;
+}
+
+.horizon-box-page {
+  transform-origin: 50% 50%;
+}
+
+.horizon-box-hole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.horizon-box-hole.is-live {
+  display: block;
+}

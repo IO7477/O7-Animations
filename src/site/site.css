@@ -41,7 +41,13 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
+  /* A still night sky: the effects themselves play inside their own boxes. */
+  background:
+    radial-gradient(1px 1px at 12% 18%, #dbe8ff 60%, transparent 62%) 0 0 / 170px 150px,
+    radial-gradient(1px 1px at 63% 71%, #c9d6f0 60%, transparent 62%) 0 0 / 230px 190px,
+    radial-gradient(1.4px 1.4px at 48% 12%, #e4ecff 55%, transparent 65%) 0 0 / 280px 330px,
+    radial-gradient(ellipse 90% 70% at 50% 0%, #17243a 0%, #10151f 55%, #0b0e14 100%) fixed;
+  background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -130,29 +136,6 @@ a {
   cursor: default;
 }
 
-.jb-theme {
-  display: flex;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-}
-
-.jb-theme-btn {
-  min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: inherit;
-  font: 500 13px var(--font-sans);
-  cursor: pointer;
-}
-
-.jb-theme-btn.is-active {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
 /* ---------- Hero ---------- */
 .jb-main {
   width: min(1180px, calc(100% - 32px));
@@ -203,8 +186,8 @@ a {
 /* ---------- Cards ---------- */
 .jb-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 20px;
   padding-bottom: 64px;
 }
 
@@ -218,10 +201,6 @@ a {
   background: var(--surface);
   backdrop-filter: blur(14px);
   scroll-margin-top: 90px;
-}
-
-.jb-card.has-stage {
-  grid-column: 1 / -1;
 }
 
 .jb-card-head {
@@ -266,7 +245,8 @@ a {
 }
 
 .jb-card-controls {
-  margin-top: auto;
+  display: flex;
+  gap: 8px;
 }
 
 .jb-btn {
@@ -320,19 +300,15 @@ a {
   font: 500 13px/1.6 var(--font-mono);
 }
 
-/* A live stage inside a card. */
+/* A live stage inside a card: every effect plays in here, not across the page. */
 .jb-stage {
   position: relative;
-  height: 320px;
+  height: clamp(260px, 42vw, 420px);
+  isolation: isolate;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: radial-gradient(ellipse 90% 80% at 50% 20%, #17243a 0%, #0b0e14 100%);
-}
-
-/* The star row takes the Dawn colours; the night-sky stage stays a night sky in both themes. */
-[data-theme="dawn"] .jb-stars-row {
-  background: linear-gradient(to bottom, #a7aee6 0%, #d8b4d8 60%, #efb7c1 100%);
 }
 
 .jb-stars-row {
@@ -359,52 +335,109 @@ a {
   color: #dbe8ff;
 }
 
-[data-theme="dawn"] .jb-star figcaption {
-  color: #1f2a5c;
-}
-
 .mstar {
   overflow: visible;
   cursor: pointer;
 }
 
-/* ---------- Warp overlay ---------- */
-.jb-warp-overlay {
-  position: fixed;
+/* ---------- Stage extras ---------- */
+.jb-stage-warp {
+  position: absolute;
   inset: 0;
-  z-index: 50;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  display: none;
   mask-image: radial-gradient(circle at 50% 50%, transparent 3%, #000 24%);
 }
 
-.jb-warp-overlay.is-on {
-  display: block;
+/* A small floating box inside the telescope stage that follows the sky's colour. */
+.jb-mini {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  max-width: 260px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease,
+    border-color 0.6s ease;
 }
 
-/* ---------- Beyond the horizon ---------- */
-.jb-beyond {
-  min-height: 80vh;
+.jb-mini strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.jb-mini.is-dark {
+  background: rgba(30, 33, 36, 0.9);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #eef2f8;
+}
+
+.jb-mini.is-dawn {
+  background: rgba(245, 240, 250, 0.88);
+  border-color: rgba(31, 42, 92, 0.16);
+  color: #1f2a5c;
+}
+
+/* The pages inside the event horizon box. */
+.jb-mock {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 72px 0;
+  gap: 10px;
+  padding: clamp(20px, 5vw, 56px);
 }
 
-.jb-beyond-title {
+.jb-mock h3 {
   margin: 0;
-  max-width: 14ch;
+  max-width: 18ch;
   font-family: var(--font-display);
-  font-size: clamp(44px, 8vw, 96px);
-  line-height: 1;
+  font-size: clamp(26px, 4vw, 44px);
+  line-height: 1.05;
 }
 
-.jb-beyond .jb-btn {
-  margin-top: 24px;
+.jb-mock p {
+  margin: 0;
+  max-width: 52ch;
+  line-height: 1.55;
+}
+
+.jb-mock.is-here {
+  background:
+    radial-gradient(ellipse 60% 70% at 85% 20%, rgba(0, 162, 255, 0.35), transparent 70%),
+    linear-gradient(135deg, #1e2a4a, #2a1f45);
+  color: #f1f3f5;
+}
+
+.jb-mock.is-beyond {
+  background:
+    radial-gradient(ellipse 60% 70% at 15% 80%, rgba(255, 157, 77, 0.45), transparent 70%),
+    linear-gradient(135deg, #3a1c2c, #1c2340);
+  color: #fff4e0;
+}
+
+.jb-mock-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.jb-mock-row span {
+  width: 90px;
+  height: 54px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 /* ---------- Footer ---------- */

@@ -3,7 +3,7 @@
 /* in the sky travels along an arc round the Earth's centre, the same */
 /* way the pages do, and smears into a short dash while it moves fast */
 /* (motion blur). Drawn on a canvas, stopping at the horizon (the top */
-/* of .dawn-earth: 85vh, radius 160vmax).                             */
+/* of .dawn-earth: 85% down, radius 1.6x the longer side).            */
 /* ------------------------------------------------------------------ */
 
 type Streak = { r: number; a: number; w: number; alpha: number; colour: string; depth: number };
@@ -45,8 +45,8 @@ export function createSkyStreaks(canvas: HTMLCanvasElement) {
     /** Get ready for a turn of `span` radians round the Earth's centre. */
     start(turn: number) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      w = canvas.clientWidth || window.innerWidth;
+      h = canvas.clientHeight || window.innerHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -5,6 +5,7 @@ export { SkyStage, SKY_FOLLOWERS, fadeThemeColours, type SkyName, type SkyStageP
 export { createWarp, playWarp, type Warp } from "./warpField";
 export { createSkyStreaks } from "./skyStreaks";
 export { EventHorizonOverlay, runEventHorizon, isCrossing } from "./EventHorizon";
+export { HorizonBox, type HorizonBoxProps } from "./HorizonBox";
 export { StarrySky, type StarrySkyProps } from "./StarrySky";
 export { MorphingStar, STAR_NAMES, type StarName, type MorphingStarProps } from "./MorphingStar";
 export { STAR_SHAPES, randomSkyShape, sparkle } from "./skyShapes";

@@ -24,7 +24,7 @@ type Star = { x: number; y: number; z: number; tint: number };
 const TINTS = ["255,255,255", "214,232,255", "255,238,214", "188,214,255"];
 
 export type Warp = {
-  /** Size the canvas to the screen and scatter a fresh field, flying toward the point (vx, vy) (fractions of the screen). */
+  /** Size the canvas to its box and scatter a fresh field, flying toward the point (vx, vy) (fractions of the screen). */
   start: (vx?: number, vy?: number) => void;
   /** Advance by `dt` seconds at `speed` (0..1) and draw at `glow` (0..1). */
   frame: (speed: number, glow: number, dt: number) => void;
@@ -58,8 +58,8 @@ export function createWarp(canvas: HTMLCanvasElement): Warp {
 
   const start = (vx = 0.5, vy = 0.5) => {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    w = window.innerWidth;
-    h = window.innerHeight;
+    w = canvas.clientWidth || window.innerWidth;
+    h = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

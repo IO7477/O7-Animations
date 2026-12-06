@@ -528,11 +528,11 @@ export function HoleMarkup({ id }: { id: string }) {
     <>
       <defs>
         <radialGradient id={`${id}-glow`}>
-          <stop offset="0.62" stopColor="#ff9d4d" stopOpacity="0" />
+          <stop offset="0.62" style={{ stopColor: "var(--hz-hot, #ff9d4d)" }} stopOpacity="0" />
           <stop offset="0.667" stopColor="#fff1d6" stopOpacity="0.95" />
-          <stop offset="0.74" stopColor="#ff9d4d" stopOpacity="0.55" />
-          <stop offset="0.87" stopColor="#3da9ff" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#3da9ff" stopOpacity="0" />
+          <stop offset="0.74" style={{ stopColor: "var(--hz-hot, #ff9d4d)" }} stopOpacity="0.55" />
+          <stop offset="0.87" style={{ stopColor: "var(--hz-cool, #3da9ff)" }} stopOpacity="0.16" />
+          <stop offset="1" style={{ stopColor: "var(--hz-cool, #3da9ff)" }} stopOpacity="0" />
         </radialGradient>
       </defs>
       <g className="hz-center">

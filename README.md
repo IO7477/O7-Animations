@@ -42,18 +42,18 @@ Or copy `src/lib` into your project and import from there.
 
 | Export | What it does |
 |---|---|
-| `<SpaceBackdrop farDuration nearDuration twinkle />` | Deep space: two depths of drifting stars over a faint haze. Pauses off screen. |
-| `<DawnOrbitBackdrop place cloudPeriod sunPulse twinkle />` | Orbit at sunrise over the real Earth. Plays a sunrise on mount; the paces change live. |
-
-Every sky fills its positioned parent, so each one works full-screen or inside a card.
-| `turnEarth(to, { dir, duration, within })` | Spins the Dawn Orbit planet to another place, with the sky smearing into streaks. `within` limits it to the planets inside one element. |
-| `<SkyStage theme followers onArrive contained speed eyepiece />` | Sky (full-screen, or inside a box with `contained`) that switches between `"dark"` and `"dawn"` with the telescope jump: eyepiece, atmosphere layers and a hyperspeed warp. `onArrive` fires when the page's colours should change. |
+| `<SpaceBackdrop farDuration nearDuration twinkle starColor haze drift />` | Deep space: two depths of drifting stars over a faint haze. Pauses off screen. |
+| `<DawnOrbitBackdrop place cloudPeriod sunPulse twinkle sun clouds stars />` | Orbit at sunrise over the real Earth. Plays a sunrise on mount; the paces change live. |
+| `turnEarth(to, { dir, duration, within, ease, streaks })` | Spins the Dawn Orbit planet to another place, with the sky smearing into streaks. `within` limits it to the planets inside one element. |
+| `<SkyStage theme followers onArrive contained speed eyepiece atmosphere warp />` | Sky (full-screen, or inside a box with `contained`) that switches between `"dark"` and `"dawn"` with the telescope jump: eyepiece, atmosphere layers and a hyperspeed warp. `onArrive` fires when the page's colours should change. |
 | `fadeThemeColours()` | Adds `html.theme-shifting` for 750 ms so your CSS can fade colours instead of snapping. |
-| `playWarp(canvas, { duration, heading, stars, topSpeed })` / `createWarp(canvas, { stars, topSpeed })` | The hyperspeed warp field on any canvas; it sizes itself to the canvas's box. |
-| `<HorizonBox view dir speed>` | A black hole inside a box: when `view` changes, the box's content falls in as one piece and the new content spins out. |
+| `playWarp(canvas, { duration, heading, stars, topSpeed, colors, shutter })` / `createWarp(canvas, { stars, topSpeed, colors, shutter })` | The hyperspeed warp field on any canvas; it sizes itself to the canvas's box. |
+| `<HorizonBox view dir speed hot cool streaks sky disc>` | A black hole inside a box: when `view` changes, the box's content falls in as one piece and the new content spins out. |
 | `<EventHorizonOverlay />` + `runEventHorizon(update, dir)` | The same crossing for the whole page, using View Transitions. Returns `false` when unsupported so you can fall back. |
-| `<StarrySky pole seed speed meteors />` | A living night sky for any positioned box. Add `className="is-dawn"` for a light background. |
-| `<MorphingStar name size color breath />` | A hand-drawn star that breathes between two outlines and springs a turn on hover. |
+| `<StarrySky pole seed speed meteors color trails density variant />` | A living night sky for any positioned box. `variant` picks the bigger stars' shape: `"mixed"` (original), `"sparkle"`, `"burst"`, `"cross"`, `"classic"`, `"named"` (the Morphing star outlines) or `"dots"`. Add `className="is-dawn"` for a light background. |
+| `<MorphingStar name size color breath ease orbit halo />` | A hand-drawn star that breathes between two outlines and springs a turn on hover. Nine variants: `POLARIS`, `SOL`, `AERIS`, `AQUARIUS`, `ANTARES`, `VEGA`, `SIRIUS`, `NOVA`, `RIGEL` (`STAR_NAMES`). |
+
+Every sky fills its positioned parent, so each one works full-screen or inside a card. In the showcase, each card's **Settings and code** panel has sliders, dropdowns, colour pickers and switches; the code below them always matches the current settings.
 
 All of them check `prefers-reduced-motion` and stay still when it is on.
 

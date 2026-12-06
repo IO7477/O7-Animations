@@ -8,9 +8,11 @@ import { prefersReducedMotion } from "../lib";
 /* live and rewrites the code beside it.                              */
 /* ------------------------------------------------------------------ */
 
-export type Knob = {
-  key: string;
-  label: string;
+type Base = { key: string; label: string };
+
+/** A slider. */
+export type RangeKnob = Base & {
+  kind?: "range";
   min: number;
   max: number;
   step: number;
@@ -19,17 +21,30 @@ export type Knob = {
   /** How the value reads beside the slider. */
   show?: (v: number) => string;
 };
+/** An on/off switch. */
+export type ToggleKnob = Base & { kind: "toggle"; initial: boolean };
+/** A dropdown, for variants and easings. */
+export type SelectKnob = Base & { kind: "select"; initial: string; options: { value: string; label: string }[] };
+/** A colour picker. */
+export type ColorKnob = Base & { kind: "color"; initial: string };
 
-export type KnobValues = Record<string, number>;
+export type Knob = RangeKnob | ToggleKnob | SelectKnob | ColorKnob;
 
-/** Slider state for a list of knobs. */
+/* Each demo reads its own keys with the right type. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type KnobValues = Record<string, any>;
+
+/** Settings state for a list of knobs. */
 export function useKnobs(knobs: Knob[]) {
   const initial = () => Object.fromEntries(knobs.map((k) => [k.key, k.initial])) as KnobValues;
   const [values, setValues] = useState<KnobValues>(initial);
-  const set = (key: string, v: number) => setValues((cur) => ({ ...cur, [key]: v }));
+  const set = (key: string, v: unknown) => setValues((cur) => ({ ...cur, [key]: v }));
   const reset = () => setValues(initial());
   return { values, set, reset };
 }
+
+/** Group the knobs by kind in the panel: sliders first, then dropdowns, colours and switches. */
+const ORDER = { range: 0, select: 1, color: 2, toggle: 3 } as const;
 
 /** Round to the knob's step so the code shows tidy numbers. */
 const tidy = (v: number, step: number) => {
@@ -46,7 +61,7 @@ export function Usage({
 }: {
   knobs: Knob[];
   values: KnobValues;
-  set: (key: string, v: number) => void;
+  set: (key: string, v: unknown) => void;
   reset: () => void;
   code: string;
 }) {
@@ -83,28 +98,11 @@ export function Usage({
       <summary>Settings and code</summary>
       <div className="jb-usage-body">
         <div className="jb-knobs">
-          {knobs.map((k) => {
-            const v = values[k.key];
-            const id = `knob-${k.key}-${k.label.replace(/\W+/g, "")}`;
-            return (
-              <div key={k.key} className="jb-knob">
-                <label htmlFor={id}>
-                  <span>{k.label}</span>
-                  <output htmlFor={id}>{k.show ? k.show(v) : v}</output>
-                </label>
-                <input
-                  id={id}
-                  type="range"
-                  min={k.min}
-                  max={k.max}
-                  step={k.step}
-                  value={v}
-                  onChange={(e) => set(k.key, tidy(Number(e.target.value), k.step))}
-                  style={{ "--fill": `${((v - k.min) / (k.max - k.min)) * 100}%` } as CSSProperties}
-                />
-              </div>
-            );
-          })}
+          {[...knobs]
+            .sort((a, b) => ORDER[a.kind ?? "range"] - ORDER[b.kind ?? "range"])
+            .map((k) => (
+              <KnobInput key={k.key} knob={k} value={values[k.key]} set={(v) => set(k.key, v)} />
+            ))}
           <button type="button" className="jb-link-btn" onClick={reset} disabled={!changed}>
             Reset to the original
           </button>
@@ -119,5 +117,74 @@ export function Usage({
         </div>
       </div>
     </details>
+  );
+}
+
+function KnobInput({ knob: k, value, set }: { knob: Knob; value: unknown; set: (v: unknown) => void }) {
+  const id = `knob-${k.key}-${k.label.replace(/\W+/g, "")}`;
+  if (k.kind === "toggle") {
+    const on = Boolean(value);
+    return (
+      <div className="jb-knob is-toggle">
+        <span id={id}>{k.label}</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby={id}
+          className={`jb-switch${on ? " is-on" : ""}`}
+          onClick={() => set(!on)}
+        >
+          <i />
+        </button>
+      </div>
+    );
+  }
+  if (k.kind === "select") {
+    return (
+      <div className="jb-knob">
+        <label htmlFor={id}>
+          <span>{k.label}</span>
+        </label>
+        <select id={id} className="jb-select" value={String(value)} onChange={(e) => set(e.target.value)}>
+          {k.options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  }
+  if (k.kind === "color") {
+    const c = String(value);
+    return (
+      <div className="jb-knob is-color">
+        <label htmlFor={id}>
+          <span>{k.label}</span>
+          <output htmlFor={id}>{c}</output>
+        </label>
+        <input id={id} type="color" className="jb-color" value={c} onChange={(e) => set(e.target.value)} />
+      </div>
+    );
+  }
+  const v = Number(value);
+  return (
+    <div className="jb-knob">
+      <label htmlFor={id}>
+        <span>{k.label}</span>
+        <output htmlFor={id}>{k.show ? k.show(v) : v}</output>
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={k.min}
+        max={k.max}
+        step={k.step}
+        value={v}
+        onChange={(e) => set(tidy(Number(e.target.value), k.step))}
+        style={{ "--fill": `${((v - k.min) / (k.max - k.min)) * 100}%` } as CSSProperties}
+      />
+    </div>
   );
 }

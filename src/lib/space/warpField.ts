@@ -37,9 +37,25 @@ export type WarpOptions = {
   stars?: number;
   /** Top speed through the field, in screen half-diagonals per second (2.6 as designed). */
   topSpeed?: number;
+  /** Star colours as hex, such as ["#ffffff", "#bcd6ff"]. Leave out for the designed white, blue and warm mix. */
+  colors?: string[];
+  /** Streak length: how long the camera's shutter stays open (0.09 as designed). */
+  shutter?: number;
 };
 
-export function createWarp(canvas: HTMLCanvasElement, { stars: count = STARS, topSpeed = TOP_SPEED }: WarpOptions = {}): Warp {
+/** "#rrggbb" or "#rgb" to "r,g,b". */
+const rgbOf = (hex: string) => {
+  const h = hex.replace("#", "");
+  const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h.slice(0, 6);
+  const n = parseInt(full, 16);
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+};
+
+export function createWarp(
+  canvas: HTMLCanvasElement,
+  { stars: count = STARS, topSpeed = TOP_SPEED, colors, shutter = SHUTTER }: WarpOptions = {},
+): Warp {
+  const tints = colors?.length ? colors.map(rgbOf) : TINTS;
   const ctx = canvas.getContext("2d", { alpha: true })!;
   let stars: Star[] = [];
   let w = 0;
@@ -60,7 +76,7 @@ export function createWarp(canvas: HTMLCanvasElement, { stars: count = STARS, to
     s.x = Math.cos(a) * r;
     s.y = Math.sin(a) * r;
     s.z = z;
-    s.tint = Math.floor(rand() * TINTS.length);
+    s.tint = Math.floor(rand() * tints.length);
   };
 
   const start = (vx = 0.5, vy = 0.5) => {
@@ -91,7 +107,7 @@ export function createWarp(canvas: HTMLCanvasElement, { stars: count = STARS, to
     ctx.clearRect(0, 0, w, h);
     if (glow <= 0.002) return;
     const step = speed * topSpeed * Math.min(dt, 0.05);
-    const trail = Math.max(0.004, speed * topSpeed * SHUTTER);
+    const trail = Math.max(0.004, speed * topSpeed * shutter);
     const cx = vpx;
     const cy = vpy;
     ctx.globalCompositeOperation = "lighter";
@@ -108,7 +124,7 @@ export function createWarp(canvas: HTMLCanvasElement, { stars: count = STARS, to
       const near = 1 - s.z / FAR;
       const alpha = glow * Math.min(1, near * 1.6) * 0.9;
       if (alpha < 0.01) continue;
-      ctx.strokeStyle = `rgba(${TINTS[s.tint]},${alpha.toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${tints[s.tint]},${alpha.toFixed(3)})`;
       ctx.lineWidth = 0.6 + near * 2.2;
       ctx.beginPath();
       ctx.moveTo(x0, y0);
@@ -132,9 +148,13 @@ export function createWarp(canvas: HTMLCanvasElement, { stars: count = STARS, to
  */
 export function playWarp(
   canvas: HTMLCanvasElement,
-  { duration = 1600, heading = [0.5, 0.5] as [number, number], stars, topSpeed }: { duration?: number; heading?: [number, number] } & WarpOptions = {},
+  {
+    duration = 1600,
+    heading = [0.5, 0.5] as [number, number],
+    ...field
+  }: { duration?: number; heading?: [number, number] } & WarpOptions = {},
 ) {
-  const warp = createWarp(canvas, { stars, topSpeed });
+  const warp = createWarp(canvas, field);
   warp.start(heading[0], heading[1]);
   const clock = { t: 0 };
   let last = performance.now();

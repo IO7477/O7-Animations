@@ -144,7 +144,8 @@ html.sky-shifting .jb-follow {
 }
 
 .space-stars {
-  inset: 0 -420px 0 0;
+  /* Drawn past every edge, so the stars can drift any way. */
+  inset: -420px;
   will-change: transform;
 }
 
@@ -158,9 +159,9 @@ html.sky-shifting .jb-follow {
 
 .space-stars.is-near {
   background:
-    radial-gradient(1.6px 1.6px at 22% 31%, #ffffff 55%, transparent 65%) 0 0 / 340px 290px,
-    radial-gradient(1.3px 1.3px at 74% 64%, #ffe7c8 55%, transparent 65%) 0 0 / 420px 360px,
-    radial-gradient(1.4px 1.4px at 48% 12%, #e4ecff 55%, transparent 65%) 0 0 / 280px 330px;
+    radial-gradient(1.6px 1.6px at 22% 31%, var(--space-star-a, #ffffff) 55%, transparent 65%) 0 0 / 340px 290px,
+    radial-gradient(1.3px 1.3px at 74% 64%, var(--space-star-b, #ffe7c8) 55%, transparent 65%) 0 0 / 420px 360px,
+    radial-gradient(1.4px 1.4px at 48% 12%, var(--space-star-c, #e4ecff) 55%, transparent 65%) 0 0 / 280px 330px;
 }
 
 /* ---------- Dawn Orbit backdrop (Dawn theme) ---------- */
@@ -253,6 +254,13 @@ html.sky-shifting .jb-follow {
   top: -85cqh;
   width: 100cqw;
   height: 100cqh;
+}
+
+/* Parts of Dawn Orbit that can be switched off (DawnOrbitBackdrop props). */
+.dawn.no-sun :is(.dawn-sun, .dawn-rays),
+.dawn.no-clouds .dawn-clouds,
+.dawn.no-stars .dawn-stars {
+  display: none;
 }
 
 /* The sky streaking past while the Earth turns under a page change (skyStreaks.ts). */
@@ -431,7 +439,7 @@ html.vt-horizon::view-transition-new(*) {
   stroke: #ffcf94;
   stroke-width: 4;
   stroke-opacity: 0.85;
-  filter: drop-shadow(0 0 6px rgba(255, 157, 77, 0.9));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--hz-hot, #ff9d4d) 90%, transparent));
 }
 
 .hz-arc.is-under {
@@ -447,11 +455,11 @@ html.vt-horizon::view-transition-new(*) {
 }
 
 .hz-streak.is-warm {
-  stroke: #ff9d4d;
+  stroke: var(--hz-hot, #ff9d4d);
 }
 
 .hz-streak.is-cool {
-  stroke: #3db4ff;
+  stroke: var(--hz-cool, #3db4ff);
 }
 
 .hz-band {
@@ -460,14 +468,14 @@ html.vt-horizon::view-transition-new(*) {
 }
 
 .hz-band.is-outer {
-  stroke: #3db4ff;
+  stroke: var(--hz-cool, #3db4ff);
   stroke-width: 1;
   stroke-opacity: 0.55;
   stroke-dasharray: 90 34;
 }
 
 .hz-band.is-middle {
-  stroke: #ff9d4d;
+  stroke: var(--hz-hot, #ff9d4d);
   stroke-width: 2.5;
   stroke-opacity: 0.85;
   stroke-dasharray: 160 22;
@@ -487,7 +495,7 @@ html.vt-horizon::view-transition-new(*) {
 }
 
 .hz-exit.is-glow {
-  stroke: #ff9d4d;
+  stroke: var(--hz-hot, #ff9d4d);
   stroke-width: 16;
   stroke-opacity: 0.35;
 }
@@ -535,4 +543,11 @@ html.vt-horizon::view-transition-new(*) {
 
 .horizon-box-hole.is-live {
   display: block;
+}
+
+/* Parts of the hole that can be switched off (HorizonBox props). */
+.horizon-box.no-streaks .hz-streaks,
+.horizon-box.no-sky .hz-sky,
+.horizon-box.no-disc .hz-disc {
+  display: none;
 }

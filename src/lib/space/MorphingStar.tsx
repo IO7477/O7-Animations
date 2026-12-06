@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { animate, type JSAnimation } from "animejs";
 import { prefersReducedMotion, watchActive } from "../core/motion";
-import { STAR_SHAPES, sparkle } from "./skyShapes";
+import { EVENODD, STAR_SHAPES, sparkle } from "./skyShapes";
 
 /* ------------------------------------------------------------------ */
 /* Morphing star: a hand-drawn star whose outline breathes between    */
@@ -14,7 +14,7 @@ export type StarName = keyof typeof STAR_SHAPES;
 export const STAR_NAMES = Object.keys(STAR_SHAPES) as StarName[];
 
 export type MorphingStarProps = {
-  /** Which outline: POLARIS, SOL, AERIS, AQUARIUS or ANTARES. */
+  /** Which outline: POLARIS, SOL, AERIS, AQUARIUS, ANTARES, VEGA, SIRIUS, NOVA or RIGEL. */
   name?: StarName;
   /** Rendered size in px. */
   size?: number;
@@ -22,9 +22,23 @@ export type MorphingStarProps = {
   color?: string;
   /** One breath (ms). */
   breath?: number;
+  /** anime.js easing of the breath, such as "inOutSine" (as designed), "inOutBack", "inOutElastic" or "linear". */
+  ease?: string;
+  /** The dashed orbit with its little satellite. */
+  orbit?: boolean;
+  /** The soft glow behind the star. */
+  halo?: boolean;
 };
 
-export function MorphingStar({ name = "POLARIS", size = 120, color = "#ffd36b", breath = 2400 }: MorphingStarProps) {
+export function MorphingStar({
+  name = "POLARIS",
+  size = 120,
+  color = "#ffd36b",
+  breath = 2400,
+  ease = "inOutSine",
+  orbit: showOrbit = true,
+  halo: showHalo = true,
+}: MorphingStarProps) {
   const ref = useRef<SVGSVGElement>(null);
   const shape = STAR_SHAPES[name];
 
@@ -36,7 +50,7 @@ export function MorphingStar({ name = "POLARIS", size = 120, color = "#ffd36b", 
     const halo = svg.querySelector<SVGCircleElement>(".mstar-halo")!;
     const orbit = svg.querySelector<SVGGElement>(".mstar-orbit")!;
     const loops: JSAnimation[] = [
-      animate(flare, { d: [shape.rest, shape.alt], duration: breath, loop: true, alternate: true, ease: "inOutSine" }),
+      animate(flare, { d: [shape.rest, shape.alt], duration: breath, loop: true, alternate: true, ease }),
       animate(halo, { r: [54, 44], opacity: [0.5, 0.25], duration: breath * 1.1, loop: true, alternate: true, ease: "inOutSine" }),
       animate(orbit, { rotate: 360, duration: 26000, loop: true, ease: "linear" }),
     ];
@@ -51,7 +65,7 @@ export function MorphingStar({ name = "POLARIS", size = 120, color = "#ffd36b", 
       svg.removeEventListener("pointerleave", out);
       loops.forEach((a) => a.revert());
     };
-  }, [shape, breath]);
+  }, [shape, breath, ease]);
 
   return (
     <svg ref={ref} className="mstar" viewBox="-60 -60 120 120" width={size} height={size} role="img" aria-label={`${name} star`}>
@@ -61,13 +75,13 @@ export function MorphingStar({ name = "POLARIS", size = 120, color = "#ffd36b", 
           <stop offset="1" stopColor={color} stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle className="mstar-halo" r="50" fill={`url(#mstar-glow-${name})`} />
-      <g className="mstar-orbit">
+      <circle className="mstar-halo" r="50" fill={`url(#mstar-glow-${name})`} style={showHalo ? undefined : { display: "none" }} />
+      <g className="mstar-orbit" style={showOrbit ? undefined : { display: "none" }}>
         <circle r={shape.orbit} fill="none" stroke={color} strokeOpacity="0.35" strokeWidth="0.8" strokeDasharray="2 6" />
         <path d={sparkle(3.4)} transform={`translate(0 ${-shape.orbit})`} fill={color} />
       </g>
       <g className="mstar-rays">
-        <path className="mstar-flare" d={shape.rest} fill={color} />
+        <path className="mstar-flare" d={shape.rest} fill={color} fillRule={EVENODD.has(name) ? "evenodd" : undefined} />
       </g>
     </svg>
   );

@@ -20,7 +20,14 @@ export const EARTH_TURN_MS = 860;
 const TURN_ANGLE = 42;
 const TURN_EVENT = "jb:earth-turn";
 
-type TurnDetail = { to: LonLat; dir: 1 | -1; duration: number; within?: Element | null };
+type TurnDetail = {
+  to: LonLat;
+  dir: 1 | -1;
+  duration: number;
+  within?: Element | null;
+  ease?: string;
+  streaks?: boolean;
+};
 
 /**
  * Turn the Dawn Orbit planet so `to` ([longitude, latitude]) rests on the horizon. `dir` 1 carries everything to the
@@ -32,14 +39,22 @@ export function turnEarth(
     dir = 1,
     duration = EARTH_TURN_MS,
     within = null,
+    ease = "inOutSine",
+    streaks = true,
   }: {
     dir?: 1 | -1;
     duration?: number;
     /** Only turn the planets inside this element (by default every mounted Dawn Orbit turns). */
     within?: Element | null;
+    /** anime.js easing of the turn, such as "inOutSine" (as designed), "inOutCubic", "inOutExpo" or "linear". */
+    ease?: string;
+    /** Smear the sky into streaks while it turns. */
+    streaks?: boolean;
   } = {},
 ) {
-  window.dispatchEvent(new CustomEvent<TurnDetail>(TURN_EVENT, { detail: { to, dir, duration, within } }));
+  window.dispatchEvent(
+    new CustomEvent<TurnDetail>(TURN_EVENT, { detail: { to, dir, duration, within, ease, streaks } }),
+  );
 }
 
 /** Stars in the upper sky: [x %, y %, radius px]. Fixed, so the sky looks designed rather than noisy. */
@@ -80,6 +95,12 @@ export type DawnOrbitBackdropProps = {
   sunPulse?: number;
   /** One twinkle of the stars (ms). */
   twinkle?: number;
+  /** The Sun and its flare along the horizon. */
+  sun?: boolean;
+  /** The clouds drifting over the planet. */
+  clouds?: boolean;
+  /** The stars in the upper sky. */
+  stars?: boolean;
 };
 
 /* The pace each loop was built at; the props scale them live, without replaying the sunrise. */
@@ -90,6 +111,9 @@ export function DawnOrbitBackdrop({
   cloudPeriod = BASE.cloudPeriod,
   sunPulse = BASE.sunPulse,
   twinkle = BASE.twinkle,
+  sun = true,
+  clouds = true,
+  stars: showStars = true,
 }: DawnOrbitBackdropProps = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const placeRef = useRef(place);
@@ -203,7 +227,7 @@ export function DawnOrbitBackdrop({
     const streaks = createSkyStreaks(q<HTMLCanvasElement>(".dawn-streaks"));
     let turning: Timeline | null = null;
     const onTurn = (e: Event) => {
-      const { to, dir, duration, within } = (e as CustomEvent<TurnDetail>).detail;
+      const { to, dir, duration, within, ease = "inOutSine", streaks: smear = true } = (e as CustomEvent<TurnDetail>).detail;
       if (within && !within.contains(el)) return;
       turning?.revert();
       // A turn cut short starts from wherever the globe was heading.
@@ -216,7 +240,7 @@ export function DawnOrbitBackdrop({
       }
       streaks.start((TURN_ANGLE * Math.PI) / 180);
       const clock = { turned: 0 };
-      turning = createTimeline({ defaults: { ease: "inOutSine" } })
+      turning = createTimeline({ defaults: { ease } })
         // One whole cloud period (24cqmax), so the surface ends where it began and nothing jumps.
         .add(surface, { translateX: [0, dir * cqmax(24)], duration }, 0)
         .add(sky, { opacity: [1, 0, 0, 1], duration }, 0)
@@ -227,7 +251,7 @@ export function DawnOrbitBackdrop({
             duration,
             // Speed is the curve's slope: zero at both ends and fastest in the middle, which the streaks follow.
             onUpdate: () => {
-              streaks.frame(clock.turned, Math.sin(Math.PI * clock.turned), dir);
+              if (smear) streaks.frame(clock.turned, Math.sin(Math.PI * clock.turned), dir);
               paintLand(clock.turned);
             },
           },
@@ -274,7 +298,11 @@ export function DawnOrbitBackdrop({
   }, [cloudPeriod, sunPulse, twinkle]);
 
   return (
-    <div ref={ref} className="dawn" aria-hidden="true">
+    <div
+      ref={ref}
+      className={`dawn${sun ? "" : " no-sun"}${clouds ? "" : " no-clouds"}${showStars ? "" : " no-stars"}`}
+      aria-hidden="true"
+    >
       <i className="dawn-wash" />
       <div className="dawn-stars">
         {STARS.map(([x, y, r], i) => (

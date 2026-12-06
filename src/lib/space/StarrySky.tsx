@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { animate, createAnimatable, createScope, utils, type JSAnimation } from "animejs";
 import { prefersReducedMotion, watchActive } from "../core/motion";
-import { randomSkyShape } from "./skyShapes";
+import { skyShape, type SkyVariant } from "./skyShapes";
 
 /* ------------------------------------------------------------------ */
 /* Starry sky: a living night sky for any box. Three depths of stars  */
@@ -40,13 +40,31 @@ export type StarrySkyProps = {
   speed?: number;
   /** Shooting stars on or off. */
   meteors?: boolean;
+  /** Star colour (any CSS colour). */
+  color?: string;
+  /** The faint star trails circling the pole. */
+  trails?: boolean;
+  /** How many stars, as a multiple of the designed count. */
+  density?: number;
+  /** Shape of the bigger stars: "mixed" (original), "sparkle", "burst", "cross", "classic", "named" (the Morphing star outlines) or "dots". */
+  variant?: SkyVariant;
   className?: string;
 };
 
 const VISIT_SEED = Math.floor(Math.random() * 0x7fffffff);
 
 /** A decorative, animated night sky that fills its positioned parent. */
-export function StarrySky({ pole = { x: 50, y: 18 }, seed = VISIT_SEED, speed = 1, meteors = true, className }: StarrySkyProps) {
+export function StarrySky({
+  pole = { x: 50, y: 18 },
+  seed = VISIT_SEED,
+  speed = 1,
+  meteors = true,
+  color,
+  trails = true,
+  density: more = 1,
+  variant = "mixed",
+  className,
+}: StarrySkyProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -64,7 +82,7 @@ export function StarrySky({ pole = { x: 50, y: 18 }, seed = VISIT_SEED, speed = 
   const hy = (pole.y / 100) * size.h;
   // Squares centred on the pole, big enough to cover the box at any angle.
   const R = Math.ceil(Math.hypot(Math.max(hx, size.w - hx), Math.max(hy, size.h - hy)) * 1.15);
-  const density = Math.min(1, Math.max(0.45, (size.w * size.h) / (1440 * 820)));
+  const density = Math.min(1, Math.max(0.45, (size.w * size.h) / (1440 * 820))) * more;
 
   const layers = useMemo(() => {
     const rand = seeded(seed);
@@ -73,7 +91,7 @@ export function StarrySky({ pole = { x: 50, y: 18 }, seed = VISIT_SEED, speed = 
         const angle = rand() * Math.PI * 2;
         const dist = Math.sqrt(rand()) * R;
         const shape =
-          rand() < layer.shaped ? randomSkyShape(rand, layer.big[0] + rand() * (layer.big[1] - layer.big[0])) : null;
+          rand() < layer.shaped ? skyShape(variant, rand, layer.big[0] + rand() * (layer.big[1] - layer.big[0])) : null;
         return {
           shape,
           x: R + Math.cos(angle) * dist,
@@ -84,7 +102,7 @@ export function StarrySky({ pole = { x: 50, y: 18 }, seed = VISIT_SEED, speed = 
         };
       }),
     );
-  }, [R, density, seed]);
+  }, [R, density, seed, variant]);
 
   const ready = size.w > 0;
 
@@ -181,13 +199,19 @@ export function StarrySky({ pole = { x: 50, y: 18 }, seed = VISIT_SEED, speed = 
   const box = { left: hx - R, top: hy - R, width: R * 2, height: R * 2 };
 
   return (
-    <div ref={ref} className={`sky${className ? ` ${className}` : ""}`} aria-hidden="true">
+    <div
+      ref={ref}
+      className={`sky${className ? ` ${className}` : ""}`}
+      aria-hidden="true"
+      style={color ? ({ "--sky-star": color } as CSSProperties) : undefined}
+    >
       {ready &&
         LAYERS.map((layer, i) => (
           <div key={layer.depth} className="sky-layer" data-depth={layer.depth}>
             <div className="sky-turn" style={box}>
               <svg width={R * 2} height={R * 2}>
                 {i === 0 &&
+                  trails &&
                   /* Star trails: faint arcs around the pole. */
                   [0.16, 0.3, 0.47, 0.66].map((f, k) => (
                     <circle

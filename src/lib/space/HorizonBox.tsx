@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { prefersReducedMotion } from "../core/motion";
 import { HOLE_TIMING, HoleLensFilters, HoleMarkup, createHole } from "./EventHorizon";
 import { warpFrames } from "./horizonWarp";
@@ -22,10 +22,31 @@ export type HorizonBoxProps = {
   children: ReactNode;
   /** Playback speed of the crossing: 1 as designed, 0.5 half speed. */
   speed?: number;
+  /** Colour of the hot side of the disk, the glow and the light thrown out (any CSS colour). */
+  hot?: string;
+  /** Colour of the cool outer band and halo (any CSS colour). */
+  cool?: string;
+  /** The light falling into the hole on a tightening spiral. */
+  streaks?: boolean;
+  /** The stars around the hole, bent by it. */
+  sky?: boolean;
+  /** The spinning accretion disk. */
+  disc?: boolean;
   className?: string;
 };
 
-export function HorizonBox({ view, dir = 1, speed = 1, children, className }: HorizonBoxProps) {
+export function HorizonBox({
+  view,
+  dir = 1,
+  speed = 1,
+  hot,
+  cool,
+  streaks = true,
+  sky = true,
+  disc = true,
+  children,
+  className,
+}: HorizonBoxProps) {
   const id = `hzb${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const boxRef = useRef<HTMLDivElement>(null);
   const bendRef = useRef<HTMLDivElement>(null);
@@ -96,7 +117,11 @@ export function HorizonBox({ view, dir = 1, speed = 1, children, className }: Ho
   }, [view, shown]);
 
   return (
-    <div ref={boxRef} className={`horizon-box${className ? ` ${className}` : ""}`}>
+    <div
+      ref={boxRef}
+      className={`horizon-box${streaks ? "" : " no-streaks"}${sky ? "" : " no-sky"}${disc ? "" : " no-disc"}${className ? ` ${className}` : ""}`}
+      style={{ ...(hot && { "--hz-hot": hot }), ...(cool && { "--hz-cool": cool }) } as CSSProperties}
+    >
       <div ref={bendRef} className="horizon-box-bend">
         <div ref={pageRef} className="horizon-box-page">
           {shown.children}

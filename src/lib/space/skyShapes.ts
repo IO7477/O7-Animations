@@ -99,6 +99,38 @@ function sentinel(R: number, hole: number, pupil: number) {
   );
 }
 
+/* A concave star: `points` tips (every other one cut to `short` when the count is even), pinched to `waist`. */
+function concave(R: number, points: number, waist: number, short = 1, tilt = 0) {
+  const step = 360 / points;
+  const reach = (i: number) => R * (i % 2 ? short : 1);
+  let d = `M${p(at(tilt, reach(0)))}`;
+  for (let i = 0; i < points; i++) {
+    const a = tilt + i * step;
+    d += `Q${p(at(a + step / 2, R * waist))} ${p(at(a + step, reach((i + 1) % points)))}`;
+  }
+  return `${d}Z`;
+}
+
+/* RIGEL: the classic straight-edged star. */
+function pointed(R: number, points: number, inner: number) {
+  const step = 360 / points;
+  let d = `M${p(at(0, R))}`;
+  for (let i = 0; i < points; i++) {
+    const a = i * step;
+    d += `L${p(at(a + step / 2, R * inner))}L${p(at(a + step, R))}`;
+  }
+  return `${d}Z`;
+}
+
+/* VEGA: a compass rose, four long points over four short ones, with a ring cut through the middle. */
+function compass(R: number, waist: number, short: number, ring: number) {
+  const q = R * ring;
+  return (
+    concave(R, 8, waist, short) +
+    `M${n(-q)} 0a${n(q)} ${n(q)} 0 1 0 ${n(q * 2)} 0a${n(q)} ${n(q)} 0 1 0 ${n(-q * 2)} 0Z`
+  );
+}
+
 export type StarShape = {
   rest: string;
   alt: string;
@@ -114,7 +146,14 @@ export const STAR_SHAPES: Record<string, StarShape> = {
   AERIS: { rest: windblades(43, 22), alt: windblades(43, 34), orbit: 36, spin: 72 },
   AQUARIUS: { rest: droplets(41, 0.34, 0.085, 0.68), alt: droplets(41, 0.41, 0.06, 0.82), orbit: 36, spin: 60 },
   ANTARES: { rest: sentinel(45, 0.55, 0.13), alt: sentinel(45, 0.62, 0.19), orbit: 35, spin: 90 },
+  VEGA: { rest: compass(48, 0.17, 0.55, 0.12), alt: compass(46, 0.22, 0.72, 0.16), orbit: 40, spin: 90 },
+  SIRIUS: { rest: concave(48, 6, 0.13, 0.6), alt: concave(45, 6, 0.19, 0.82), orbit: 38, spin: 120 },
+  NOVA: { rest: concave(50, 4, 0.07), alt: concave(42, 4, 0.17), orbit: 40, spin: 90 },
+  RIGEL: { rest: pointed(46, 5, 0.4), alt: pointed(42, 5, 0.52), orbit: 38, spin: 72 },
 };
+
+/** Shapes with a hole cut through them, drawn with fill-rule evenodd. */
+export const EVENODD = new Set(["ANTARES", "VEGA"]);
 
 /** A function added later still gets a star until it is given a shape of its own. */
 export const shapeFor = (id: string): StarShape => STAR_SHAPES[id] ?? STAR_SHAPES.POLARIS;
@@ -159,4 +198,52 @@ export function randomSkyShape(rand: () => number, r: number): SkyShape {
     d += `Q${p(at(a + step / 2, r * waist))} ${p(at(a + step, reach((i + 1) % points)))}`;
   }
   return { d: `${d}Z`, filled: kind < 0.86 };
+}
+
+/** Which shapes a StarrySky draws for its bigger stars. */
+export type SkyVariant = "mixed" | "sparkle" | "burst" | "cross" | "classic" | "named" | "dots";
+export const SKY_VARIANTS: SkyVariant[] = ["mixed", "sparkle", "burst", "cross", "classic", "named", "dots"];
+
+const NAMED_AT: ((r: number) => string)[] = [
+  (r) => polaris(r, 0.73, 0.127),
+  (r) => sunburst(r, 1, 0.66),
+  (r) => windblades(r, 22),
+  (r) => concave(r, 6, 0.13, 0.6),
+  (r) => concave(r, 8, 0.17, 0.55),
+  (r) => pointed(r, 5, 0.4),
+];
+
+/** A background star of one variant; "mixed" is the original random blend. Returns null for "dots". */
+export function skyShape(variant: SkyVariant, rand: () => number, r: number): SkyShape | null {
+  const tilt = rand() < 0.6 ? 0 : rand() * 90;
+  switch (variant) {
+    case "dots":
+      return null;
+    case "sparkle":
+      return { d: concave(r, 4, 0.1 + rand() * 0.12, 1, tilt), filled: true };
+    case "burst": {
+      const rays = 3 + Math.floor(rand() * 4);
+      let d = "";
+      for (let i = 0; i < rays; i++) {
+        const a = tilt + (i * 180) / rays;
+        const len = i % 2 ? r * (0.4 + rand() * 0.4) : r;
+        d += `M${p(at(a, len))}L${p(at(a + 180, len))}`;
+      }
+      return { d, filled: false };
+    }
+    case "cross": {
+      /* A lens flare: a long upright spike, a shorter level one and a tiny core. */
+      const c = r * 0.16;
+      const d =
+        `M0 ${n(-r)}L0 ${n(r)}M${n(-r * 0.62)} 0L${n(r * 0.62)} 0` +
+        `M${n(-c)} 0a${n(c)} ${n(c)} 0 1 0 ${n(c * 2)} 0a${n(c)} ${n(c)} 0 1 0 ${n(-c * 2)} 0`;
+      return { d, filled: false };
+    }
+    case "classic":
+      return { d: pointed(r, 5, 0.42), filled: rand() < 0.8 };
+    case "named":
+      return { d: NAMED_AT[Math.floor(rand() * NAMED_AT.length)](r), filled: true };
+    default:
+      return randomSkyShape(rand, r);
+  }
 }

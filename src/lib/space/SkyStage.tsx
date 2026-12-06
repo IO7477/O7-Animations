@@ -46,6 +46,10 @@ export type SkyStageProps = {
   speed?: number;
   /** How far the eyepiece closes in, as % of the stage's longer side (28 as designed). */
   eyepiece?: number;
+  /** Pass through the atmosphere's layers (clouds, wisps, airglow) on the way. */
+  atmosphere?: boolean;
+  /** The hyperspeed star streaks during the jump. */
+  warp?: boolean;
 };
 
 /** A sky behind the page (or inside a box, with `contained`) that moves like a telescope when `theme` changes. */
@@ -56,9 +60,11 @@ export function SkyStage({
   contained = false,
   speed = 1,
   eyepiece = 28,
+  atmosphere = true,
+  warp: showWarp = true,
 }: SkyStageProps) {
-  const look = useRef({ speed, eyepiece });
-  look.current = { speed, eyepiece };
+  const look = useRef({ speed, eyepiece, atmosphere, showWarp });
+  look.current = { speed, eyepiece, atmosphere, showWarp };
   const stageRef = useRef<HTMLDivElement>(null);
   const [layers, setLayers] = useState<Layer[]>([{ theme, key: 0 }]);
   const refs = useRef(new Map<number, HTMLDivElement>());
@@ -124,7 +130,18 @@ export function SkyStage({
       return;
     }
     if (!warp.current && warpRef.current) warp.current = createWarp(warpRef.current);
-    const { tl, at } = camera(from.theme, to.theme, oldEl, newEl, scopeRef.current, atmoRef.current, warp.current, follow.current, stageRef.current!, look.current.eyepiece);
+    const { tl, at } = camera(
+      from.theme,
+      to.theme,
+      oldEl,
+      newEl,
+      scopeRef.current,
+      look.current.atmosphere ? atmoRef.current : null,
+      look.current.showWarp ? warp.current : null,
+      follow.current,
+      stageRef.current!,
+      look.current.eyepiece,
+    );
     tl.speed = look.current.speed;
     tl.call(land, at);
     tl.then(settle);

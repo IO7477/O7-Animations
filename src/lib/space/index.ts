@@ -8,5 +8,6 @@ export { EventHorizonOverlay, runEventHorizon, isCrossing } from "./EventHorizon
 export { HorizonBox, type HorizonBoxProps } from "./HorizonBox";
 export { StarrySky, type StarrySkyProps } from "./StarrySky";
 export { MorphingStar, STAR_NAMES, type StarName, type MorphingStarProps } from "./MorphingStar";
-export { STAR_SHAPES, randomSkyShape, sparkle } from "./skyShapes";
+export { STAR_SHAPES, SKY_VARIANTS, randomSkyShape, skyShape, sparkle } from "./skyShapes";
+export type { SkyVariant, StarShape, SkyShape } from "./skyShapes";
 export { PH_CENTRE, WEST_CENTRE, loadLand, drawGlobe, restView, between, fitCanvas, type View, type LonLat } from "./globe";

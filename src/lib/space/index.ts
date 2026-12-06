@@ -1,8 +1,8 @@
 /* O7-Animations: space. Remember to import "./space.css" once. */
-export { SpaceBackdrop } from "./SpaceBackdrop";
-export { DawnOrbitBackdrop, turnEarth, EARTH_TURN_MS } from "./DawnOrbitBackdrop";
+export { SpaceBackdrop, type SpaceBackdropProps } from "./SpaceBackdrop";
+export { DawnOrbitBackdrop, turnEarth, EARTH_TURN_MS, type DawnOrbitBackdropProps } from "./DawnOrbitBackdrop";
 export { SkyStage, SKY_FOLLOWERS, fadeThemeColours, type SkyName, type SkyStageProps } from "./SkyStage";
-export { createWarp, playWarp, type Warp } from "./warpField";
+export { createWarp, playWarp, type Warp, type WarpOptions } from "./warpField";
 export { createSkyStreaks } from "./skyStreaks";
 export { EventHorizonOverlay, runEventHorizon, isCrossing } from "./EventHorizon";
 export { HorizonBox, type HorizonBoxProps } from "./HorizonBox";

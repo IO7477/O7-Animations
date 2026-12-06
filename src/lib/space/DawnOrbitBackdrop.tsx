@@ -71,9 +71,31 @@ const STARS: [number, number, number][] = [
  * The Dawn Orbit sky. Fills its positioned parent: full-screen behind a page, or inside any box.
  * `place` is the [longitude, latitude] resting on the horizon when it mounts (the Philippines by default).
  */
-export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}) {
+export type DawnOrbitBackdropProps = {
+  /** [longitude, latitude] resting on the horizon when it mounts. */
+  place?: LonLat;
+  /** One pass of the clouds round the planet (ms). Lower is faster. */
+  cloudPeriod?: number;
+  /** One pulse of the Sun's glow (ms). */
+  sunPulse?: number;
+  /** One twinkle of the stars (ms). */
+  twinkle?: number;
+};
+
+/* The pace each loop was built at; the props scale them live, without replaying the sunrise. */
+const BASE = { cloudPeriod: 90000, sunPulse: 4200, twinkle: 2600 };
+
+export function DawnOrbitBackdrop({
+  place = PH_CENTRE,
+  cloudPeriod = BASE.cloudPeriod,
+  sunPulse = BASE.sunPulse,
+  twinkle = BASE.twinkle,
+}: DawnOrbitBackdropProps = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const placeRef = useRef(place);
+  const loopsRef = useRef<JSAnimation[]>([]);
+  const pace = useRef({ cloudPeriod, sunPulse, twinkle });
+  pace.current = { cloudPeriod, sunPulse, twinkle };
 
   useEffect(() => {
     const el = ref.current;
@@ -171,6 +193,9 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
       }),
     ];
 
+    loopsRef.current = loops;
+    applyPace(loops, pace.current);
+
     // A turn is the Earth spinning under the eye: the horizon stays put while the globe turns, the sky smearing into
     // short streaks as it speeds up (skyStreaks.ts).
     const surface = q<HTMLElement>(".dawn-surface");
@@ -243,6 +268,11 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
     };
   }, []);
 
+  // Live pace changes: scale each loop's speed rather than rebuild it.
+  useEffect(() => {
+    applyPace(loopsRef.current, { cloudPeriod, sunPulse, twinkle });
+  }, [cloudPeriod, sunPulse, twinkle]);
+
   return (
     <div ref={ref} className="dawn" aria-hidden="true">
       <i className="dawn-wash" />
@@ -263,4 +293,13 @@ export function DawnOrbitBackdrop({ place = PH_CENTRE }: { place?: LonLat } = {}
       <canvas className="dawn-streaks" />
     </div>
   );
+}
+
+/** Loops in build order: clouds, sun glow, rays (follow the sun), stars. */
+function applyPace(loops: JSAnimation[], p: { cloudPeriod: number; sunPulse: number; twinkle: number }) {
+  const [clouds, sun, rays, stars] = loops;
+  if (clouds) clouds.speed = BASE.cloudPeriod / p.cloudPeriod;
+  if (sun) sun.speed = BASE.sunPulse / p.sunPulse;
+  if (rays) rays.speed = BASE.sunPulse / p.sunPulse;
+  if (stars) stars.speed = BASE.twinkle / p.twinkle;
 }

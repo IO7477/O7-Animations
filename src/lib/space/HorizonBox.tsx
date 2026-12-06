@@ -20,10 +20,12 @@ export type HorizonBoxProps = {
   dir?: 1 | -1;
   /** The content for `view`. */
   children: ReactNode;
+  /** Playback speed of the crossing: 1 as designed, 0.5 half speed. */
+  speed?: number;
   className?: string;
 };
 
-export function HorizonBox({ view, dir = 1, children, className }: HorizonBoxProps) {
+export function HorizonBox({ view, dir = 1, speed = 1, children, className }: HorizonBoxProps) {
   const id = `hzb${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const boxRef = useRef<HTMLDivElement>(null);
   const bendRef = useRef<HTMLDivElement>(null);
@@ -34,8 +36,8 @@ export function HorizonBox({ view, dir = 1, children, className }: HorizonBoxPro
   // What is on screen: the old content stays until it has fallen in.
   const [shown, setShown] = useState({ view, children });
   const busy = useRef(false);
-  const latest = useRef({ view, children, dir });
-  latest.current = { view, children, dir };
+  const latest = useRef({ view, children, dir, speed });
+  latest.current = { view, children, dir, speed };
 
   useEffect(() => {
     if (holeRef.current && lensRef.current) hole.current = createHole(holeRef.current, lensRef.current);
@@ -61,17 +63,19 @@ export function HorizonBox({ view, dir = 1, children, className }: HorizonBoxPro
     const w = box.clientWidth;
     const h = box.clientHeight;
     const d = latest.current.dir;
+    const rate = Math.max(0.1, latest.current.speed);
     holeRef.current!.classList.add("is-live");
     bend.style.filter = `url(#${id}-in)`;
-    const fall = page.animate(warpFrames(w, h, d, "in"), { duration: PULL, fill: "both" });
+    const fall = page.animate(warpFrames(w, h, d, "in"), { duration: PULL / rate, fill: "both" });
     let rise: Animation | null = null;
     const tl = h0.play(w, h, d, () => {
       bend.style.filter = `url(#${id}-out)`;
       // Swap in the newest content, then bring it out of the hole.
       setShown({ view: latest.current.view, children: latest.current.children });
       fall.cancel();
-      rise = page.animate(warpFrames(w, h, d, "out"), { duration: PUSH, fill: "both" });
+      rise = page.animate(warpFrames(w, h, d, "out"), { duration: PUSH / rate, fill: "both" });
     });
+    tl.speed = rate;
     let done = false;
     const end = () => {
       if (done) return;
@@ -87,7 +91,7 @@ export function HorizonBox({ view, dir = 1, children, className }: HorizonBoxPro
       setShown((s) => (s.view === next.view ? s : { ...s }));
     };
     // Not cleared on re-render: the swap mid-crossing re-renders, and the crossing must still finish.
-    window.setTimeout(end, PULL + BEAT + PUSH + 80);
+    window.setTimeout(end, (PULL + BEAT + PUSH) / rate + 80);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, shown]);
 

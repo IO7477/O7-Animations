@@ -8,7 +8,16 @@ import { prefersReducedMotion, watchActive } from "../core/motion";
 /* sky the camera looks up into from Dawn, and pulls back from.       */
 /* ------------------------------------------------------------------ */
 
-export function SpaceBackdrop() {
+export type SpaceBackdropProps = {
+  /** One drift of the far stars (ms). Lower is faster. */
+  farDuration?: number;
+  /** One drift of the near stars (ms). Lower is faster. */
+  nearDuration?: number;
+  /** One breath of the near stars' shimmer (ms). */
+  twinkle?: number;
+};
+
+export function SpaceBackdrop({ farDuration = 160000, nearDuration = 90000, twinkle = 3800 }: SpaceBackdropProps = {}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -17,11 +26,11 @@ export function SpaceBackdrop() {
     const far = el.querySelector<HTMLElement>(".space-stars.is-far")!;
     const near = el.querySelector<HTMLElement>(".space-stars.is-near")!;
     const loops: JSAnimation[] = [
-      animate(far, { translateX: ["0px", "-340px"], duration: 160000, ease: "linear", loop: true, autoplay: false }),
-      animate(near, { translateX: ["0px", "-420px"], duration: 90000, ease: "linear", loop: true, autoplay: false }),
+      animate(far, { translateX: ["0px", "-340px"], duration: farDuration, ease: "linear", loop: true, autoplay: false }),
+      animate(near, { translateX: ["0px", "-420px"], duration: nearDuration, ease: "linear", loop: true, autoplay: false }),
       animate(near, {
         opacity: [1, 0.7],
-        duration: 3800,
+        duration: twinkle,
         ease: "inOutSine",
         loop: true,
         alternate: true,
@@ -38,7 +47,7 @@ export function SpaceBackdrop() {
       stop();
       for (const a of loops) a.revert();
     };
-  }, []);
+  }, [farDuration, nearDuration, twinkle]);
 
   return (
     <div ref={ref} className="space" aria-hidden="true">

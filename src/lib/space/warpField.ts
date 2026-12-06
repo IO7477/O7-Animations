@@ -32,7 +32,14 @@ export type Warp = {
   stop: () => void;
 };
 
-export function createWarp(canvas: HTMLCanvasElement): Warp {
+export type WarpOptions = {
+  /** Points of light in the field (260 as designed). */
+  stars?: number;
+  /** Top speed through the field, in screen half-diagonals per second (2.6 as designed). */
+  topSpeed?: number;
+};
+
+export function createWarp(canvas: HTMLCanvasElement, { stars: count = STARS, topSpeed = TOP_SPEED }: WarpOptions = {}): Warp {
   const ctx = canvas.getContext("2d", { alpha: true })!;
   let stars: Star[] = [];
   let w = 0;
@@ -72,7 +79,7 @@ export function createWarp(canvas: HTMLCanvasElement): Warp {
       `radial-gradient(circle at ${(vx * 100).toFixed(1)}% ${(vy * 100).toFixed(1)}%, transparent 3%, #000 24%)`,
     );
     seed = 7477;
-    stars = Array.from({ length: STARS }, () => {
+    stars = Array.from({ length: count }, () => {
       const s = { x: 0, y: 0, z: 0, tint: 0 };
       place(s, NEAR + rand() * (FAR - NEAR));
       return s;
@@ -83,8 +90,8 @@ export function createWarp(canvas: HTMLCanvasElement): Warp {
   const frame = (speed: number, glow: number, dt: number) => {
     ctx.clearRect(0, 0, w, h);
     if (glow <= 0.002) return;
-    const step = speed * TOP_SPEED * Math.min(dt, 0.05);
-    const trail = Math.max(0.004, speed * TOP_SPEED * SHUTTER);
+    const step = speed * topSpeed * Math.min(dt, 0.05);
+    const trail = Math.max(0.004, speed * topSpeed * SHUTTER);
     const cx = vpx;
     const cy = vpy;
     ctx.globalCompositeOperation = "lighter";
@@ -125,9 +132,9 @@ export function createWarp(canvas: HTMLCanvasElement): Warp {
  */
 export function playWarp(
   canvas: HTMLCanvasElement,
-  { duration = 1600, heading = [0.5, 0.5] as [number, number] } = {},
+  { duration = 1600, heading = [0.5, 0.5] as [number, number], stars, topSpeed }: { duration?: number; heading?: [number, number] } & WarpOptions = {},
 ) {
-  const warp = createWarp(canvas);
+  const warp = createWarp(canvas, { stars, topSpeed });
   warp.start(heading[0], heading[1]);
   const clock = { t: 0 };
   let last = performance.now();

@@ -42,10 +42,23 @@ export type SkyStageProps = {
   followers?: string;
   /** Play inside the positioned parent instead of fixed full-screen behind the page. */
   contained?: boolean;
+  /** Playback speed of the move: 1 as designed, 0.5 half speed, 2 double. */
+  speed?: number;
+  /** How far the eyepiece closes in, as % of the stage's longer side (28 as designed). */
+  eyepiece?: number;
 };
 
 /** A sky behind the page (or inside a box, with `contained`) that moves like a telescope when `theme` changes. */
-export function SkyStage({ theme, onArrive, followers = SKY_FOLLOWERS, contained = false }: SkyStageProps) {
+export function SkyStage({
+  theme,
+  onArrive,
+  followers = SKY_FOLLOWERS,
+  contained = false,
+  speed = 1,
+  eyepiece = 28,
+}: SkyStageProps) {
+  const look = useRef({ speed, eyepiece });
+  look.current = { speed, eyepiece };
   const stageRef = useRef<HTMLDivElement>(null);
   const [layers, setLayers] = useState<Layer[]>([{ theme, key: 0 }]);
   const refs = useRef(new Map<number, HTMLDivElement>());
@@ -111,7 +124,8 @@ export function SkyStage({ theme, onArrive, followers = SKY_FOLLOWERS, contained
       return;
     }
     if (!warp.current && warpRef.current) warp.current = createWarp(warpRef.current);
-    const { tl, at } = camera(from.theme, to.theme, oldEl, newEl, scopeRef.current, atmoRef.current, warp.current, follow.current, stageRef.current!);
+    const { tl, at } = camera(from.theme, to.theme, oldEl, newEl, scopeRef.current, atmoRef.current, warp.current, follow.current, stageRef.current!, look.current.eyepiece);
+    tl.speed = look.current.speed;
     tl.call(land, at);
     tl.then(settle);
     moving.current = tl;
@@ -227,12 +241,13 @@ function camera(
   warp: Warp | null,
   followers: string,
   stage: HTMLElement,
+  closed: number,
 ): { tl: Timeline; at: number } {
   // Container units in px, so every move fits the stage, full-screen or boxed.
   const vh = (n: number) => `${((stage.clientHeight * n) / 100).toFixed(1)}px`;
   const vmax = (n: number) => `${((Math.max(stage.clientWidth, stage.clientHeight) * n) / 100).toFixed(1)}px`;
   const OPEN = vmax(130);
-  const CLOSED = vmax(28);
+  const CLOSED = vmax(closed);
   const tl = createTimeline({ defaults: { ease: "inOutSine" } });
   utils.set(newEl, { opacity: 0, mixBlendMode: "plus-lighter" });
   // Anything else on the page can follow the move: the camera says where it is heading (0 = top of the screen,

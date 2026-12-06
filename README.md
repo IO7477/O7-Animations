@@ -7,7 +7,7 @@ Every piece started life on the GENESIS site and was pulled out here so it can b
 
 | Page | What's on it |
 |---|---|
-| **01 · Space** | Deep Space and Dawn Orbit skies, the telescope jump between them, the Earth turn, the warp field, the event horizon, a starry sky and morphing stars. Each plays in its own box. |
+| **01 · Space** | Deep Space and Dawn Orbit skies, the telescope jump between them, the Earth turn, the warp field, the event horizon, a starry sky and morphing stars. Each plays in its own box, with sliders for its settings and copy-ready code that follows them. |
 
 More pages (interface, text, data) will follow.
 
@@ -23,29 +23,37 @@ Pushing to `main` deploys the showcase to GitHub Pages (see `.github/workflows/p
 
 ## Use the animations
 
-The library lives in [`src/lib`](src/lib). It is React + TypeScript, and needs `animejs`, plus `d3-geo`, `topojson-client` and `world-atlas` for the Dawn Orbit globe. Copy `src/lib` into your project (or install this repo from git), then import the styles once:
+The library lives in [`src/lib`](src/lib). It is React + TypeScript, and needs `animejs`, plus `d3-geo`, `topojson-client` and `world-atlas` for the Dawn Orbit globe. The easiest way to get code for one effect is the showcase: set its sliders, then copy the code under them.
+
+Install from git (your bundler must compile TypeScript, as Vite does), then import the styles once:
+
+```bash
+npm install github:IO7477/O7-Animations
+```
 
 ```tsx
-import "./lib/space/space.css";
-import { SkyStage, EventHorizonOverlay, runEventHorizon, fadeThemeColours } from "./lib";
+import "o7-animations/space.css";
+import { SkyStage, HorizonBox, StarrySky } from "o7-animations";
 ```
+
+Or copy `src/lib` into your project and import from there.
 
 ### Space
 
 | Export | What it does |
 |---|---|
-| `<SpaceBackdrop />` | Deep space: two depths of drifting stars over a faint haze. Pauses off screen. |
-| `<DawnOrbitBackdrop place={[lon, lat]} />` | Orbit at sunrise over the real Earth. Plays a sunrise on mount. |
+| `<SpaceBackdrop farDuration nearDuration twinkle />` | Deep space: two depths of drifting stars over a faint haze. Pauses off screen. |
+| `<DawnOrbitBackdrop place cloudPeriod sunPulse twinkle />` | Orbit at sunrise over the real Earth. Plays a sunrise on mount; the paces change live. |
 
 Every sky fills its positioned parent, so each one works full-screen or inside a card.
 | `turnEarth(to, { dir, duration, within })` | Spins the Dawn Orbit planet to another place, with the sky smearing into streaks. `within` limits it to the planets inside one element. |
-| `<SkyStage theme followers onArrive contained />` | Sky (full-screen, or inside a box with `contained`) that switches between `"dark"` and `"dawn"` with the telescope jump: eyepiece, atmosphere layers and a hyperspeed warp. `onArrive` fires when the page's colours should change. |
+| `<SkyStage theme followers onArrive contained speed eyepiece />` | Sky (full-screen, or inside a box with `contained`) that switches between `"dark"` and `"dawn"` with the telescope jump: eyepiece, atmosphere layers and a hyperspeed warp. `onArrive` fires when the page's colours should change. |
 | `fadeThemeColours()` | Adds `html.theme-shifting` for 750 ms so your CSS can fade colours instead of snapping. |
-| `playWarp(canvas, { duration, heading })` / `createWarp(canvas)` | The hyperspeed warp field on any canvas; it sizes itself to the canvas's box. |
-| `<HorizonBox view dir>` | A black hole inside a box: when `view` changes, the box's content falls in as one piece and the new content spins out. |
+| `playWarp(canvas, { duration, heading, stars, topSpeed })` / `createWarp(canvas, { stars, topSpeed })` | The hyperspeed warp field on any canvas; it sizes itself to the canvas's box. |
+| `<HorizonBox view dir speed>` | A black hole inside a box: when `view` changes, the box's content falls in as one piece and the new content spins out. |
 | `<EventHorizonOverlay />` + `runEventHorizon(update, dir)` | The same crossing for the whole page, using View Transitions. Returns `false` when unsupported so you can fall back. |
 | `<StarrySky pole seed speed meteors />` | A living night sky for any positioned box. Add `className="is-dawn"` for a light background. |
-| `<MorphingStar name size color />` | A hand-drawn star that breathes between two outlines and springs a turn on hover. |
+| `<MorphingStar name size color breath />` | A hand-drawn star that breathes between two outlines and springs a turn on hover. |
 
 All of them check `prefers-reduced-motion` and stay still when it is on.
 

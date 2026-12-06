@@ -26,5 +26,9 @@
     "@vitejs/plugin-react": "^6.0.0",
     "typescript": "^5.7.0",
     "vite": "^8.0.5"
+  },
+  "exports": {
+    ".": "./src/lib/index.ts",
+    "./space.css": "./src/lib/space/space.css"
   }
 }

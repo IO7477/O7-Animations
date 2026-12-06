@@ -836,7 +836,7 @@ export function SpacePage() {
   return (
     <article ref={ref} className="jb-space">
       <section className="jb-hero">
-        <p className="jb-kicker jb-reveal">Page 01 · Space</p>
+        <p className="jb-kicker jb-reveal">O7-Animations · Page 01</p>
         <h1 className="jb-hero-title">Space</h1>
         <p className="jb-lede jb-reveal">
           Starry skies, telescope jumps, hyperspeed warps and black holes, ready to drop into your own project. Everything

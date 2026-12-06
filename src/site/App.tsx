@@ -6,6 +6,8 @@ import { SpacePage } from "./pages/SpacePage";
 /** The showcase's pages. New families of animations get a page each; Space is the first. */
 const PAGES = [{ id: "space", label: "Space" }] as const;
 const COMING = ["Interface", "Text", "Data"];
+/** The header (brand plus page tabs) is hidden while Space is the only page. Set to true to bring it back. */
+const SHOW_HEADER = false;
 
 /* Every effect plays inside its own card, so the page itself stays still. */
 export function App() {
@@ -27,6 +29,7 @@ export function App() {
 
   return (
     <div className="jb-app">
+      {SHOW_HEADER && (
       <header ref={headerRef} className="jb-header">
         <a className="jb-brand jb-head-item" href="#space" aria-label="O7-Animations home">
           <svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true">
@@ -47,6 +50,7 @@ export function App() {
           ))}
         </nav>
       </header>
+      )}
 
       <main className="jb-main">
         <SpacePage />

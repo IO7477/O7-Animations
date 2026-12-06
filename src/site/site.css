@@ -200,7 +200,7 @@ a {
   border-radius: 6px;
   background: var(--surface);
   backdrop-filter: blur(14px);
-  scroll-margin-top: 90px;
+  scroll-margin-top: 24px;
 }
 
 .jb-card-head {
